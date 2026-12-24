@@ -28,7 +28,7 @@ const hardcodedDescriptions: Record<string, string> = {
 
 // Repos excluidos manualmente del portfolio (quitar el nombre de aquí para volver a mostrarlo).
 // cobrogest-pro: su URL de Vercel devuelve 404 (deployment eliminado) — reactivar cuando tenga web activa.
-const hiddenProjects = ["caskiuzdev", "dymb", "cobrogest-pro"];
+const hiddenProjects = ["caskiuzdev", "dymb", "cobrogest-pro", "astrobar"];
 
 interface GitHubRepo {
   id: number;
@@ -113,16 +113,6 @@ const manualProjects: ProjectData[] = [
     codeUrl: "https://github.com/Caskiuz/highpower-dapp-final",
     language: null,
     topics: ["Web3", "DeFi", "BNB Chain"],
-  },
-  {
-    id: "astrobar",
-    name: "AstroBar",
-    description:
-      "Plataforma de promociones nocturnas que conecta bares de Buenos Aires con sus clientes: los usuarios entran con verificación por SMS y descubren promos flash y ofertas exclusivas, con soporte por llamada y WhatsApp. Interfaz pensada como app de entregas local, con registro abierto para nuevos usuarios. Proyecto en construcción activa, ya desplegado en Vercel.",
-    demoUrl: "https://astro-bar-app.vercel.app",
-    language: null,
-    topics: ["Bares", "Promociones", "Buenos Aires"],
-    featured: false,
   },
 ];
 
