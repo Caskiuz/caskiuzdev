@@ -96,14 +96,14 @@ export function TechStack() {
           className="text-center mb-12"
         >
           <span className="text-sm font-semibold text-aff-cyan uppercase tracking-wider">
-            Tech Stack
+            Tecnología
           </span>
           <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-            Tecnologías que <span className="metal-text">domino</span>
+            La tecnología que hace que tu web <span className="metal-text">funcione</span>
           </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Stack completo para construir productos digitales robustos, escalables
-            y con experiencia de usuario excepcional.
+            Uso herramientas modernas y probadas para que tu proyecto sea rápido, seguro y
+            fácil de mantener. Tú no necesitas entenderlas; yo me encargo.
           </p>
           <p className="mt-3 text-xs text-muted-foreground/70">
             Toca una categoría para ver las tecnologías 👇

@@ -1,7 +1,7 @@
 {
-  "name": "Caskiuz | Full-Stack Developer",
+  "name": "Caskiuz | Webs y automatización con IA",
   "short_name": "Caskiuz",
-  "description": "Full-Stack Developer especializado en React, Next.js, Node.js y MySQL.",
+  "description": "Páginas web, tiendas online y automatizaciones con IA para negocios.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0f",
@@ -15,5 +15,5 @@
     }
   ],
   "lang": "es",
-  "categories": ["portfolio", "development", "technology"]
+  "categories": ["business", "development", "technology"]
 }

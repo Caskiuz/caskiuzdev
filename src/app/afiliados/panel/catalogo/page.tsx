@@ -1,35 +1,27 @@
 import { requireAffiliate } from "@/lib/affiliate-auth";
 import { getSiteConfigByGroup } from "@/lib/site-config";
-import { mergeServices, type ServiceItem } from "@/lib/services-defaults";
+import { getPublishedServices } from "@/lib/services-config";
+import { parseServicePrice } from "@/lib/service-pricing";
 import { getTierInfo, formatUsd } from "@/lib/affiliate";
 import { getClientPaymentMethods } from "@/lib/payments";
 import {
   CLIENT_PAYMENT_ICONS,
   CLIENT_ICON_CLASS_SM,
 } from "@/components/ui/payment-icons";
-import { TrendingUp, Link2 } from "lucide-react";
+import { TrendingUp, Link2, Info } from "lucide-react";
 import Link from "next/link";
 import { SectionGuide } from "@/components/affiliates/panel/section-guide";
-
-function extractPrice(price: string): number | null {
-  const match = price.replace(/,/g, "").match(/\$(\d+(?:\.\d+)?)/);
-  return match ? Number(match[1]) : null;
-}
 
 export default async function CatalogPage() {
   const affiliate = await requireAffiliate();
   const tier = getTierInfo(affiliate.tier);
 
   const groups = await getSiteConfigByGroup();
-  const servicesData = groups["affiliates"]?.["services_data"];
   const paymentMethods = getClientPaymentMethods(groups["payments"] ?? {});
   const paymentDetails = paymentMethods.filter((m) => m.detail);
-  let services: ServiceItem[] = [];
-  try {
-    services = mergeServices(servicesData ? JSON.parse(servicesData) : []);
-  } catch {
-    services = mergeServices([]);
-  }
+  // Mismo origen que la web pública y la landing de afiliados: un cambio de
+  // precio del admin se refleja al instante en este catálogo y su comisión.
+  const services = await getPublishedServices();
 
   return (
     <div className="space-y-8">
@@ -55,6 +47,15 @@ export default async function CatalogPage() {
         ]}
         helpHref="/afiliados/panel/ayuda#catalogo"
       />
+
+      <div className="metal-card rounded-2xl p-4 flex gap-3 text-sm text-muted-foreground">
+        <Info className="w-4 h-4 text-aff-cyan shrink-0 mt-0.5" />
+        <p>
+          Precios y comisiones salen de la misma lista que la web pública. La comisión se
+          calcula sobre dinero cobrado y registrado; si un servicio tiene mensualidad, la
+          estimación mensual se muestra aparte.
+        </p>
+      </div>
 
       {/* Métodos de pago que aceptamos de tus clientes */}
       <div className="metal-card rounded-2xl p-5">
@@ -93,7 +94,8 @@ export default async function CatalogPage() {
 
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
         {services.map((service) => {
-          const price = extractPrice(service.price);
+          const parsed = parseServicePrice(service.price);
+          const commission = parsed.amount !== null ? parsed.amount * tier.rate : null;
           return (
             <div key={service.id} className="metal-card rounded-2xl p-5 flex flex-col">
               <div className="flex items-start justify-between gap-3 mb-3">
@@ -109,13 +111,38 @@ export default async function CatalogPage() {
               </p>
               <div className="mt-auto space-y-3">
                 <p className="text-sm font-semibold">{service.price}</p>
-                {price !== null && (
+                {commission !== null ? (
                   <div className="rounded-xl bg-aff-blue/5 border border-aff-blue/15 p-3">
                     <p className="text-[11px] text-muted-foreground flex items-center gap-1 mb-1">
                       <TrendingUp className="w-3 h-3 text-aff-cyan" /> Tu comisión estimada
                     </p>
                     <p className="text-lg font-bold text-aff-cyan">
-                      {formatUsd(price * tier.rate)}
+                      {formatUsd(commission)}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      {parsed.basis === "setup"
+                        ? `sobre el setup (${Math.round(tier.rate * 100)}%)`
+                        : parsed.basis === "month"
+                          ? `por mes (${Math.round(tier.rate * 100)}%)`
+                          : `sobre el precio base (${Math.round(tier.rate * 100)}%)`}
+                    </p>
+                    {parsed.basis === "setup" && parsed.monthlyAmount !== null && (
+                      <p className="text-[11px] text-aff-cyan mt-2">
+                        + {formatUsd(parsed.monthlyAmount * tier.rate)}/mes sobre la mensualidad
+                        ({formatUsd(parsed.monthlyAmount)}/mes)
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-aff-blue/5 border border-aff-blue/15 p-3">
+                    <p className="text-[11px] text-muted-foreground flex items-center gap-1 mb-1">
+                      <TrendingUp className="w-3 h-3 text-aff-cyan" /> Tu comisión
+                    </p>
+                    <p className="text-sm font-bold text-aff-cyan">
+                      {Math.round(tier.rate * 100)}% del monto final
+                    </p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      Proyecto a medida: el monto se define en la propuesta.
                     </p>
                   </div>
                 )}

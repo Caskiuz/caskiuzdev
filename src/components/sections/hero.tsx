@@ -2,9 +2,8 @@
 
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform, animate } from "framer-motion";
-import { ExternalLink, MessageCircle, FileDown } from "lucide-react";
+import { MessageCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { CVViewer } from "@/components/ui/cv-viewer";
 import { useReferralCode, appendReferralCode } from "@/lib/referral-cookie";
 import { useEffectsOff } from "@/components/layout/site-fx";
 
@@ -14,11 +13,16 @@ interface HeroProps {
   config?: Record<string, string>;
 }
 
-/** Strip tecnológico que se desplaza al pie del Hero */
-const TECH_MARQUEE = [
-  "React", "Next.js", "TypeScript", "Node.js", "Python", "FastAPI",
-  "MySQL", "PostgreSQL", "MongoDB", "Docker", "AWS", "n8n",
-  "Gemini IA", "Three.js", "Prisma", "Tailwind",
+/** Cinta de beneficios: reemplaza la lista de tecnologías por resultados que entiende un cliente. */
+const BENEFITS_MARQUEE = [
+  "Webs rápidas",
+  "Diseño mobile-first",
+  "SEO técnico",
+  "WhatsApp integrado",
+  "Automatización con IA",
+  "Pagos online",
+  "Soporte real",
+  "Entrega en días",
 ];
 
 const containerVariants = {
@@ -41,16 +45,7 @@ function LogoFallback() {
   );
 }
 
-/** Logo de LinkedIn en SVG (esta versión de lucide no incluye iconos de marca). */
-function LinkedInIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.55C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.72C24 .77 23.2 0 22.22 0z" />
-    </svg>
-  );
-}
-
-/** Nombre del título revelado letra por letra (con blur-in escalonado). */
+/** Nombre revelado letra por letra (con blur-in escalonado). */
 function RevealName({ name }: { name: string }) {
   return (
     <span className="inline-flex flex-wrap" aria-label={name}>
@@ -108,11 +103,23 @@ function AnimatedStat({ value, label }: { value: string; label: string }) {
 
 export function Hero({ config = {} }: HeroProps) {
   const c = (key: string, fallback: string) => config[key] || fallback;
-  const [isCVViewerOpen, setIsCVViewerOpen] = useState(false);
   const referralCode = useReferralCode();
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const fxOff = useEffectsOff();
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const waHref = `https://wa.me/${c("contact_whatsapp", "584262931869").replace(/\D/g, "")}?text=${encodeURIComponent(
+    appendReferralCode("Hola, vengo de tu web y quiero conversar sobre un proyecto.", referralCode)
+  )}`;
 
   // Parallax ligado al scroll (desactivado en modo sin efectos)
   const { scrollYProgress } = useScroll({
@@ -148,7 +155,7 @@ export function Hero({ config = {} }: HeroProps) {
         }
       />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 grid lg:grid-cols-2 gap-12 items-center">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 grid lg:grid-cols-2 gap-12 items-center">
         {/* Copy (wrapper con parallax; adentro, la entrada escalonada) */}
         <motion.div style={fxOff ? undefined : { y: copyY, opacity: copyOpacity }}>
           <motion.div
@@ -170,17 +177,23 @@ export function Hero({ config = {} }: HeroProps) {
               </span>
             </motion.div>
 
-            {/* Título */}
+            {/* Marca personal: nombre + rol, en segundo plano frente a la oferta */}
+            <motion.p
+              variants={itemVariants}
+              className="mt-6 text-sm font-medium text-muted-foreground"
+            >
+              Hola, soy <RevealName name={c("hero_name", "Caskiuz")} />
+              <span className="block mt-1 text-xs sm:text-sm">
+                {c("hero_title", "Full-Stack Developer & Software Architect")}
+              </span>
+            </motion.p>
+
+            {/* Titular principal: el beneficio, no el cargo */}
             <motion.h1
               variants={itemVariants}
-              className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight"
+              className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight whitespace-pre-line"
             >
-              <span className="text-foreground">Hola, soy </span>
-              <RevealName name={c("hero_name", "Caskiuz")} />
-              <br />
-              <span className="text-aff-cyan whitespace-pre-line">
-                {c("hero_title", "Full-Stack Developer\n& Software Architect")}
-              </span>
+              {c("hero_offer", "Webs que te traen clientes, no solo visitas")}
             </motion.h1>
 
             {/* Subtítulo */}
@@ -188,44 +201,40 @@ export function Hero({ config = {} }: HeroProps) {
               variants={itemVariants}
               className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-xl"
             >
-              {c("hero_subtitle", "Full-Stack Developer con dominio en React, Next.js, TypeScript, Node.js, Python, FastAPI, MySQL, PostgreSQL, MongoDB, Docker, AWS, Vercel y APIs con IA integrada. Construyo productos digitales completos: desde el frontend y backend hasta la infraestructura en la nube.")}
+              {c(
+                "hero_subtitle",
+                "Diseño y programo tu página web, tienda online o automatización con IA. Trabajo directo contigo, sin intermediarios. Proyectos desde $149 USD."
+              )}
             </motion.p>
 
-            {/* CTAs */}
+            {/* CTAs: una acción principal, una secundaria */}
             <motion.div variants={itemVariants} className="mt-8 flex flex-wrap gap-4">
-              <button
-                onClick={() => setIsCVViewerOpen(true)}
-                className="btn-aff metal-shine px-7 py-3.5 text-base cursor-pointer"
-              >
-                <FileDown className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                {c("hero_cta_cv", "Ver CV")}
-              </button>
               <Link
-                href="https://www.linkedin.com/in/ricardo-agelvis-9489a9370"
+                href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold rounded-xl border border-glass-border glass-card hover:bg-surface-hover transition-colors"
-              >
-                <LinkedInIcon className="w-5 h-5 text-[#0A66C2]" />
-                Ver LinkedIn
-              </Link>
-              <Link
-                href={`https://wa.me/${c("contact_whatsapp", "584262931869").replace(/\D/g, "")}?text=${encodeURIComponent(appendReferralCode("Hola Caskiuz! 👋 Vi tu portfolio y quiero conversar sobre un proyecto.", referralCode))}`}
-                target="_blank"
-                rel="noopener noreferrer"
+                data-cta="hero-whatsapp"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-white bg-[#25D366] hover:bg-[#22c55e] rounded-xl transition-all duration-200 shadow-xl shadow-[#25D366]/30 hover:shadow-[#25D366]/50 hover:-translate-y-0.5"
               >
                 <MessageCircle className="w-5 h-5" />
-                {c("hero_cta_primary", "Escríbeme por WhatsApp")}
+                {c("hero_cta_primary", "Cuéntame tu proyecto")}
               </Link>
               <Link
-                href="#projects"
+                href="#services"
+                data-cta="hero-services"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold rounded-xl border border-glass-border glass-card hover:bg-surface-hover transition-colors"
               >
-                <ExternalLink className="w-5 h-5" />
-                {c("hero_cta_secondary", "Ver proyectos")}
+                <ArrowRight className="w-5 h-5" />
+                {c("hero_cta_secondary", "Ver servicios y precios")}
               </Link>
             </motion.div>
+
+            <motion.p
+              variants={itemVariants}
+              className="mt-4 text-sm text-muted-foreground"
+            >
+              Sin compromiso. Te respondo personalmente.
+            </motion.p>
 
             {/* Stats — tarjetas metálicas con contadores animados */}
             <motion.div
@@ -251,29 +260,33 @@ export function Hero({ config = {} }: HeroProps) {
         {/* Emblema 3D animado (con parallax; en modo sin efectos, logo estático) */}
         <motion.div
           style={fxOff ? undefined : { y: emblemY, scale: emblemScale }}
-          className="relative h-72 sm:h-96 lg:h-[520px] order-first lg:order-last"
+          className="relative hidden lg:block h-[520px]"
         >
-          {fxOff ? (
-            <LogoFallback />
+          {isDesktop ? (
+            fxOff ? (
+              <LogoFallback />
+            ) : (
+              <Suspense fallback={<LogoFallback />}>
+                <Hero3D />
+              </Suspense>
+            )
           ) : (
-            <Suspense fallback={<LogoFallback />}>
-              <Hero3D />
-            </Suspense>
+            <LogoFallback />
           )}
         </motion.div>
       </div>
 
-      {/* Marquee de tecnologías */}
-      <div className="fx-marquee absolute bottom-20 left-0 right-0" aria-hidden>
+      {/* Cinta de beneficios */}
+      <div className="fx-marquee absolute bottom-20 left-0 right-0 hidden lg:block" aria-hidden>
         <div className="fx-marquee-track">
           {[0, 1].map((half) => (
             <div key={half} className="flex items-center gap-10 pr-10">
-              {TECH_MARQUEE.map((t) => (
+              {BENEFITS_MARQUEE.map((benefit) => (
                 <span
-                  key={t}
+                  key={benefit}
                   className="text-sm font-medium text-muted-foreground/50 whitespace-nowrap"
                 >
-                  {t}
+                  {benefit}
                 </span>
               ))}
             </div>
@@ -286,7 +299,7 @@ export function Hero({ config = {} }: HeroProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden lg:block"
         aria-hidden
       >
         <div className="w-6 h-10 rounded-full border-2 border-muted-foreground/40 flex items-start justify-center p-1.5">
@@ -297,13 +310,6 @@ export function Hero({ config = {} }: HeroProps) {
           />
         </div>
       </motion.div>
-
-      {/* CV Viewer Modal */}
-      <CVViewer
-        isOpen={isCVViewerOpen}
-        onClose={() => setIsCVViewerOpen(false)}
-        pdfUrl="/images/cv-caskiuz.pdf"
-      />
     </section>
   );
 }

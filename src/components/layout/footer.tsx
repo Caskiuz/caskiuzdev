@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Globe, Briefcase, MessageSquare, Mail, Heart } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { WhatsAppCTA } from "@/components/ui/whatsapp-cta";
 import { EffectsToggle } from "@/components/layout/site-fx";
 
 interface FooterProps {
@@ -10,14 +11,15 @@ interface FooterProps {
 const footerLinks = {
   navegación: [
     { href: "/#home", label: "Inicio" },
-    { href: "/#projects", label: "Proyectos" },
     { href: "/#services", label: "Servicios" },
+    { href: "/#projects", label: "Proyectos" },
     { href: "/#about", label: "Sobre mí" },
   ],
   recursos: [
     { href: "/blog", label: "Blog" },
     { href: "/recursos", label: "Recursos gratis" },
     { href: "/auditoria", label: "Auditoría web gratis" },
+    { href: "/proyectos-a-medida", label: "Proyectos a medida" },
     { href: "/cv", label: "CV / Contrátame" },
     { href: "/afiliados", label: "Programa de Afiliados" },
     { href: "/afiliados/terminos", label: "Términos de Afiliados" },
@@ -51,8 +53,7 @@ export function Footer({ config = {} }: FooterProps) {
               </span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Full-Stack Developer & Software Architect. Construyendo el futuro, una
-              línea de código a la vez.
+              Webs, tiendas y automatizaciones con IA para que tu negocio venda más.
             </p>
 
             {/* Social links */}
@@ -99,14 +100,14 @@ export function Footer({ config = {} }: FooterProps) {
             <p className="text-sm text-muted-foreground mb-4">
               Cuéntame tu idea y la convertimos en realidad.
             </p>
-            <a
-              href={`https://wa.me/${c("contact_whatsapp", "584262931869").replace(/\D/g, "")}?text=${encodeURIComponent(c("contact_whatsapp_message", "Hola Caskiuz! Vi tu web y quiero conversar sobre un proyecto 👋"))}`}
-              target="_blank"
-              rel="noopener noreferrer"
+            <WhatsAppCTA
+              phone={c("contact_whatsapp", "584262931869")}
+              message={c("contact_whatsapp_message", "Hola, vengo de tu web. Quiero conversar sobre un proyecto.")}
+              cta="footer-whatsapp"
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#25D366] hover:bg-[#22c55e] rounded-full transition-all duration-200 shadow-lg shadow-[#25D366]/25"
             >
               💬 Escríbeme por WhatsApp
-            </a>
+            </WhatsAppCTA>
           </div>
         </div>
 

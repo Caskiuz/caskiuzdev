@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { motion, useInView } from "framer-motion";
 import {
@@ -32,9 +32,10 @@ import Link from "next/link";
 import {
   MessageCircle,
   Clock,
-  ExternalLink,
+  ArrowRight,
   type LucideIcon,
 } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 import {
   type ServiceItem,
   type MonthlyPlan,
@@ -70,11 +71,6 @@ const containerVariants = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-
 interface ServicesProps {
   config?: Record<string, string>;
   /** Métodos de pago activos (solo id y nombre: sin datos de cuentas). */
@@ -91,6 +87,11 @@ export function Services({ config = {}, paymentMethods = [] }: ServicesProps) {
 
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+  // Saber si el visitante llegó a ver la oferta y los precios.
+  useEffect(() => {
+    if (isInView) trackEvent("view_services");
+  }, [isInView]);
 
   // Merge: DB services take priority, new defaults appended automatically
   let services: ServiceItem[] = defaultServices;
@@ -165,9 +166,10 @@ export function Services({ config = {}, paymentMethods = [] }: ServicesProps) {
           <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
             {c(
               "services_subtitle",
-              "Automatizo empresas para que vendan más. Elige una categoría y mira sus planes y servicios."
+              "Precios claros en USD. Elige por dónde empezar o cuéntame qué necesitas; si tu proyecto es más grande, también tengo un camino para eso."
             )}
           </p>
+          <PricingPaths services={services} wa={wa} />
         </motion.div>
       </div>
 
@@ -281,13 +283,26 @@ export function Services({ config = {}, paymentMethods = [] }: ServicesProps) {
             <div className="absolute -top-10 -right-10 w-40 h-40 bg-aff-cyan/5 rounded-full blur-3xl" />
             <div className="relative flex flex-col sm:flex-row items-center justify-center gap-2 text-base sm:text-lg font-semibold">
               <span>💳</span>
-              <span>Todos los proyectos inician con el</span>
+              <span>Los proyectos estándar inician con el</span>
               <span className="metal-text font-bold">50% de anticipo</span>
               <span>y el</span>
               <span className="metal-text font-bold">50% restante al finalizar</span>
             </div>
             <p className="relative text-xs text-muted-foreground mt-2">
-              Los planes mensuales aplican facturación mensual recurrente.
+              Los planes mensuales aplican facturación recurrente. Los proyectos a medida se
+              pueden pagar por fases. Precios en USD.
+            </p>
+            <p className="relative text-xs text-muted-foreground mt-2">
+              ¿Necesitas pagar en partes o con método local?{" "}
+              <a
+                href={wa("Hola, quiero consultar por los métodos de pago y opciones en cuotas.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-aff-cyan hover:underline"
+                data-cta="payment-help"
+              >
+                Escríbeme y lo vemos
+              </a>
             </p>
 
             {activeMethods.length > 0 && (
@@ -324,58 +339,140 @@ export function Services({ config = {}, paymentMethods = [] }: ServicesProps) {
           </div>
         </motion.div>
 
-        {/* Lead magnet CTA banner */}
+        {/* Proyecto a medida: la ruta para quien no cabe en un plan cerrado */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.5 }}
           className="mt-16"
         >
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-aff-blue/10 via-aff-blue/5 to-aff-cyan/10 border border-aff-blue/20 p-8 sm:p-10 text-center">
+          <div
+            id="proyectos-a-medida"
+            className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-aff-blue/10 via-aff-blue/5 to-aff-cyan/10 border border-aff-blue/20 p-8 sm:p-10 text-center"
+          >
             <div className="absolute top-0 right-0 w-40 h-40 bg-aff-cyan/5 rounded-full blur-3xl" />
-            <h3 className="text-2xl sm:text-3xl font-bold mb-3">
-              🎁 ¿No sabes qué necesita tu proyecto?
+            <span className="text-xs font-semibold text-aff-cyan uppercase tracking-widest">
+              Proyectos a medida
+            </span>
+            <h3 className="mt-2 text-2xl sm:text-3xl font-bold mb-3">
+              ¿Tu proyecto es más grande?
             </h3>
-            <p className="text-muted-foreground max-w-xl mx-auto mb-6">
-              Solicita una <span className="text-aff-cyan font-semibold">consultoría gratuita de 15 minutos</span> por WhatsApp.
-              Analizamos tu idea juntos y te doy un plan de acción claro, sin compromiso.
+            <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
+              Plataformas, SaaS, apps, integraciones con IA. En un{" "}
+              <span className="text-aff-cyan font-semibold">diagnóstico gratuito de 15 minutos</span>{" "}
+              entiendo el alcance; en 24–48 h tienes una propuesta con precio y fechas.
             </p>
-            <a
-              href={wa("Hola Caskiuz! Quiero mi consultoría gratuita de 15 min 🎁")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-4 text-base font-semibold text-white bg-[#25D366] hover:bg-[#22c55e] rounded-full transition-all duration-200 shadow-xl shadow-[#25D366]/30 hover:shadow-[#25D366]/50 hover:-translate-y-0.5"
-            >
-              <MessageCircle className="w-5 h-5" />
-              Quiero mi consultoría gratis
-            </a>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <a
+                href={wa("Hola, vengo de tu web. Tengo un proyecto a medida y quiero agendar un diagnóstico.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cta="custom-diagnostico"
+                className="inline-flex items-center gap-2 px-8 py-4 text-base font-semibold text-white bg-[#25D366] hover:bg-[#22c55e] rounded-full transition-all duration-200 shadow-xl shadow-[#25D366]/30 hover:shadow-[#25D366]/50 hover:-translate-y-0.5"
+              >
+                <MessageCircle className="w-5 h-5" />
+                Pedir diagnóstico gratis
+              </a>
+              <Link
+                href="/proyectos-a-medida"
+                data-cta="custom-page"
+                className="inline-flex items-center gap-2 px-8 py-4 text-base font-semibold rounded-full border border-glass-border glass-card hover:border-aff-cyan/40 hover:text-aff-cyan transition-all"
+              >
+                Ver cómo trabajo <ArrowRight className="w-5 h-5" />
+              </Link>
+            </div>
             <p className="text-xs text-muted-foreground mt-4">
-              ⚡ Cupos limitados esta semana — Sin compromiso, sin letra pequeña
+              Desde $1,500 USD · Sin compromiso
             </p>
           </div>
         </motion.div>
-
-        {/* Additional info */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="mt-12 text-center"
-        >
-          <p className="text-muted-foreground text-sm">
-            ¿Necesitas algo más específico?{" "}
-            <a
-              href={wa("Hola Caskiuz! Tengo un proyecto personalizado y quiero conversar contigo.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#25D366] font-medium hover:underline"
-            >
-              Conversemos por WhatsApp
-            </a>
-          </p>
-        </motion.div>
       </div>
     </section>
+  );
+}
+
+/** Tres puntos de entrada claros: presencia, operación y proyecto a medida. */
+function PricingPaths({ services, wa }: { services: ServiceItem[]; wa: WaFn }) {
+  const landing = services.find((s) => s.id === "s4");
+  const web = services.find((s) => s.id === "s1");
+  const custom = services.find((s) => s.id === "s10");
+
+  const paths = [
+    {
+      label: "Presencia",
+      title: "Landing express",
+      price: landing?.price ?? "Desde $149 USD",
+      description: "Una página enfocada en que te escriban o te compren.",
+      cta: "Quiero una landing",
+      message: "Hola, quiero una landing page. ¿Me dices precio y tiempo?",
+      ctaId: "tier-landing",
+      href: null,
+    },
+    {
+      label: "Operación",
+      title: "Web, tienda o SaaS",
+      price: web?.price ?? "Desde $299 USD",
+      description: "Para vender, gestionar o automatizar tu operación.",
+      cta: "Quiero mi web o app",
+      message: "Hola, quiero una web, tienda o app para mi negocio. ¿Me dices precio y tiempo?",
+      ctaId: "tier-web",
+      href: null,
+    },
+    {
+      label: "A medida",
+      title: "Proyectos a medida",
+      price: custom?.price ?? "Desde $1,500 USD",
+      description: "Plataformas, integraciones e IA. Alcance y precio por escrito.",
+      cta: "Ver cómo trabajo",
+      message: "",
+      ctaId: "tier-custom",
+      href: "/proyectos-a-medida",
+    },
+  ];
+
+  return (
+    <div className="mt-10">
+      <div className="flex items-center justify-center gap-3 mb-4">
+        <span className="h-px w-8 bg-border" />
+        <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+          Elige tu punto de partida
+        </span>
+        <span className="h-px w-8 bg-border" />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {paths.map((path) => (
+          <div key={path.ctaId} className="metal-card rounded-2xl p-5 text-left flex flex-col">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-aff-cyan">
+              {path.label}
+            </span>
+            <h3 className="mt-1 text-lg font-bold">{path.title}</h3>
+            <p className="mt-1 text-xl font-bold metal-text">{path.price}</p>
+            <p className="mt-2 mb-4 text-xs sm:text-sm text-muted-foreground leading-relaxed flex-1">
+              {path.description}
+            </p>
+            {path.href ? (
+              <Link
+                href={path.href}
+                data-cta={path.ctaId}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs sm:text-sm font-semibold rounded-full border border-glass-border glass-card hover:border-aff-cyan/40 hover:text-aff-cyan transition-all"
+              >
+                {path.cta} <ArrowRight className="w-4 h-4" />
+              </Link>
+            ) : (
+              <a
+                href={wa(path.message)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cta={path.ctaId}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs sm:text-sm font-semibold text-white bg-[#25D366] hover:bg-[#22c55e] rounded-full transition-all duration-200 shadow-md shadow-[#25D366]/15"
+              >
+                <MessageCircle className="w-4 h-4" /> {path.cta}
+              </a>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -486,24 +583,18 @@ function ServiceCard({
           ))}
         </ul>
 
-        {/* CTAs — WhatsApp primary, form secondary */}
-        <div className="mt-auto space-y-1.5">
+        {/* CTA: conversación directa */}
+        <div className="mt-auto">
           <a
             href={wa(`Hola Caskiuz! 👋 Me interesa: ${service.title} (${service.price}). ¿Podemos conversar?`)}
             target="_blank"
             rel="noopener noreferrer"
+            data-cta={`service-${service.id}`}
             className="block w-full text-center py-2 text-xs sm:text-sm font-semibold text-white bg-[#25D366] hover:bg-[#22c55e] rounded-full transition-all duration-200 shadow-md shadow-[#25D366]/15"
           >
             <MessageCircle className="w-4 h-4 inline mr-1.5" />
-            Cotizar por WhatsApp
+            Preguntar por WhatsApp
           </a>
-          <Link
-            href="#contact"
-            className="block w-full text-center py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-aff-cyan"
-          >
-            <ExternalLink className="w-3 h-3 inline mr-1" />
-            Formulario de contacto
-          </Link>
         </div>
       </div>
     </div>
@@ -559,6 +650,7 @@ function PlanCard({
           href={wa(`Hola Caskiuz! 👋 Me interesa el plan ${plan.name} de ${groupName} ($${plan.price}/mes). ¿Podemos conversar?`)}
           target="_blank"
           rel="noopener noreferrer"
+          data-cta={`plan-${plan.id}`}
           className="mt-auto block w-full text-center py-2 text-xs sm:text-sm font-semibold text-white bg-[#25D366] hover:bg-[#22c55e] rounded-full transition-all duration-200 shadow-md shadow-[#25D366]/15"
         >
           <MessageCircle className="w-4 h-4 inline mr-1.5" />

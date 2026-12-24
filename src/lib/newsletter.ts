@@ -53,8 +53,8 @@ export async function sendMonthlyDigest(): Promise<{ sent: number; total: number
                <p style="font-size:14px;color:#8888a0;">${latest.excerpt}</p>`
             : ""
         }
-        <p style="margin:20px 0;"><strong>Oferta del mes:</strong> web profesional desde <strong>$149 USD</strong> · Chatbot de WhatsApp con IA desde <strong>$199 setup + $49/mes</strong> · Propuesta preliminar con IA en minutos.</p>
-        <p style="margin:20px 0;"><a href="https://caskiuz.vercel.app/#contact" style="display:inline-block;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;">Cotizar en 3 pasos</a></p>
+        <p style="margin:20px 0;"><strong>Oferta del mes:</strong> web profesional desde <strong>$149 USD</strong> · Chatbot de WhatsApp con IA desde <strong>$199 setup + $49/mes</strong> · Te respondo personalmente el mismo día hábil.</p>
+        <p style="margin:20px 0;"><a href="https://caskiuz.vercel.app/#contact" style="display:inline-block;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:600;">Cuéntame tu proyecto</a></p>
         <p style="font-size:13px;color:#8888a0;">¿Tienes audiencia? Gana hasta 40% de comisión con nuestro <a href="https://caskiuz.vercel.app/afiliados" style="color:#38bdf8;">programa de afiliados</a>.</p>
         <p style="font-size:12px;color:#8888a0;"><a href="${unsubLink(sub.email)}" style="color:#8888a0;">Darme de baja</a></p>
       `),

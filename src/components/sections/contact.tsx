@@ -44,7 +44,7 @@ const BUDGET_OPTIONS = [
   "Aún definiendo",
 ];
 
-const STEP_TITLES = ["¿Qué necesitas?", "¿Presupuesto aproximado?", "Tus datos"];
+const STEP_TITLES = ["¿Qué necesitas?", "Tus datos"];
 
 export function Contact({ config = {} }: ContactProps) {
   const c = (key: string, fallback: string) => config[key] || fallback;
@@ -55,7 +55,7 @@ export function Contact({ config = {} }: ContactProps) {
     "idle" | "submitting" | "success" | "error"
   >("idle");
 
-  // Wizard: 3 pasos que se intercambian en el mismo envelope compacto
+  // Wizard: 2 pasos que se intercambian en el mismo envelope compacto
   const [step, setStep] = useState(1);
   const [category, setCategory] = useState("");
   const [budget, setBudget] = useState("");
@@ -78,8 +78,7 @@ export function Contact({ config = {} }: ContactProps) {
 
   const canContinue =
     (step === 1 && Boolean(category)) ||
-    (step === 2 && Boolean(budget)) ||
-    (step === 3 && name.trim() && email.trim() && message.trim());
+    (step === 2 && Boolean(name.trim() && email.trim() && message.trim()));
 
   async function handleSubmit() {
     if (!canContinue || formState === "submitting") return;
@@ -138,7 +137,10 @@ export function Contact({ config = {} }: ContactProps) {
             ¿Listo para <span className="metal-text">{c("contact_title", "empezar")}</span>?
           </h2>
           <p className="mt-2 text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
-            {c("contact_subtitle", "3 pasos rápidos y recibo tu propuesta preliminar. La primera consulta es gratis.")}
+            {c(
+              "contact_subtitle",
+              "Cuéntame tu proyecto en 2 pasos. Te respondo personalmente y la primera consulta es gratis."
+            )}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             ¿Ya tienes web?{" "}
@@ -161,6 +163,7 @@ export function Contact({ config = {} }: ContactProps) {
               href={`https://wa.me/${phoneNumber}?text=${whatsappMessage}`}
               target="_blank"
               rel="noopener noreferrer"
+              data-cta="contact-whatsapp"
               className="block glass-card spotlight-card p-4 hover:scale-[1.02] transition-transform group"
             >
               <div className="flex items-center gap-4">
@@ -172,7 +175,7 @@ export function Contact({ config = {} }: ContactProps) {
                     {c("contact_whatsapp_card_title", "WhatsApp Directo")}
                   </h4>
                   <p className="text-sm text-muted-foreground">
-                    {c("contact_whatsapp_card_subtitle", "Respuesta en minutos")}
+                    {c("contact_whatsapp_card_subtitle", "Respuesta el mismo día hábil")}
                   </p>
                 </div>
                 <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-[#25D366] group-hover:translate-x-1 transition-all" />
@@ -248,6 +251,10 @@ export function Contact({ config = {} }: ContactProps) {
                 </div>
               </div>
             </div>
+
+            <p className="text-xs text-muted-foreground px-1">
+              ¿No se abre WhatsApp? Escríbeme al +{phoneNumber}.
+            </p>
           </motion.div>
 
           {/* Wizard de contacto */}
@@ -295,14 +302,14 @@ export function Contact({ config = {} }: ContactProps) {
                   <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4" />
                   <h3 className="text-2xl font-bold mb-2">¡Listo, {name.split(" ")[0]}! 🎉</h3>
                   <p className="text-muted-foreground max-w-md mx-auto">
-                    Tu solicitud llegó. En minutos te llega un email con una{" "}
-                    <span className="text-aff-cyan font-medium">propuesta preliminar preparada con IA</span>{" "}
-                    y luego te contacto personalmente (menos de 24h).
+                    Tu solicitud llegó. Te contacto personalmente en menos de 24 h (días
+                    hábiles). Si quieres adelantar la conversación, escríbeme por WhatsApp.
                   </p>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-6">
                     <Link
                       href={`https://wa.me/${phoneNumber}?text=${encodeURIComponent(appendReferralCode(`¡Hola Caskiuz! Soy ${name.split(" ")[0]}. Acabo de enviar el formulario (${category}${budget ? `, presupuesto ${budget}` : ""}) y quiero adelantar la conversación.`, referralCode))}`}
                       target="_blank"
+                      data-cta="contact-success-whatsapp"
                       className="inline-flex items-center gap-2 px-6 py-3 text-white bg-[#25D366] hover:bg-[#22c55e] rounded-full font-medium transition-all"
                     >
                       <MessageCircle className="w-5 h-5" />
@@ -381,40 +388,9 @@ export function Contact({ config = {} }: ContactProps) {
                         exit={{ opacity: 0, x: -16 }}
                         transition={{ duration: 0.2 }}
                       >
-                        <h3 className="text-lg font-bold mb-1">¿Presupuesto aproximado?</h3>
-                        <p className="text-xs text-muted-foreground mb-4">
-                          Con esto preparo una propuesta realista. Nadie te juzga por el número 😉
-                        </p>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                          {BUDGET_OPTIONS.map((opt) => (
-                            <button
-                              key={opt}
-                              type="button"
-                              onClick={() => setBudget(opt)}
-                              className={`px-3 py-3 rounded-xl text-sm font-medium border transition-all duration-200 cursor-pointer ${
-                                budget === opt
-                                  ? "border-aff-cyan bg-aff-cyan/10 text-aff-cyan shadow-lg shadow-aff-cyan/10"
-                                  : "border-border bg-surface hover:border-aff-cyan/40 hover:bg-surface-hover"
-                              }`}
-                            >
-                              {opt}
-                            </button>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {step === 3 && (
-                      <motion.div
-                        key="step3"
-                        initial={{ opacity: 0, x: 16 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -16 }}
-                        transition={{ duration: 0.2 }}
-                      >
                         <h3 className="text-lg font-bold mb-1">Tus datos</h3>
                         <p className="text-xs text-muted-foreground mb-4">
-                          Última parte — con esto te preparo la propuesta preliminar.
+                          Cuéntame de tu negocio y cómo contactarte.
                         </p>
                         <div className="space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -451,6 +427,19 @@ export function Contact({ config = {} }: ContactProps) {
                             maxLength={1500}
                             className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-border focus:border-aff-cyan focus:ring-2 focus:ring-aff-cyan/20 outline-none transition-all text-sm resize-none"
                           />
+                          <select
+                            value={budget}
+                            onChange={(e) => setBudget(e.target.value)}
+                            aria-label="Presupuesto aproximado"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-border focus:border-aff-cyan focus:ring-2 focus:ring-aff-cyan/20 outline-none transition-all text-sm"
+                          >
+                            <option value="">Presupuesto aproximado (opcional)</option>
+                            {BUDGET_OPTIONS.map((opt) => (
+                              <option key={opt} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
                           <input
                             type="text"
                             value={refTyped}
@@ -470,7 +459,7 @@ export function Contact({ config = {} }: ContactProps) {
                           />
                           <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                             <Sparkles className="w-3 h-3 text-aff-cyan" />
-                            Al enviar, una IA prepara tu propuesta preliminar y la recibes por email.
+                            Al enviar, te respondo personalmente en menos de 24 h (días hábiles).
                           </p>
                         </div>
                       </motion.div>
@@ -490,7 +479,7 @@ export function Contact({ config = {} }: ContactProps) {
                     ) : (
                       <span />
                     )}
-                    {step < 3 ? (
+                    {step < 2 ? (
                       <button
                         type="button"
                         disabled={!canContinue}
@@ -515,11 +504,11 @@ export function Contact({ config = {} }: ContactProps) {
                             >
                               <Send className="w-4 h-4" />
                             </motion.span>
-                            Preparando propuesta…
+                            Enviando…
                           </>
                         ) : (
                           <>
-                            <Send className="w-4 h-4" /> Enviar y recibir propuesta
+                            <Send className="w-4 h-4" /> Enviar solicitud
                           </>
                         )}
                       </button>

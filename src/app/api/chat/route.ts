@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { chatEnabled, chatWithGemini, type ChatMessage } from "@/lib/chatbot";
+import { getPublishedServices } from "@/lib/services-config";
 import { checkAndIncrementAiQuota } from "@/lib/gemini";
 
 export const dynamic = "force-dynamic";
@@ -61,7 +62,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const reply = await chatWithGemini(messages);
+    const services = await getPublishedServices();
+    const reply = await chatWithGemini(messages, services);
     return NextResponse.json({ reply });
   } catch (error) {
     console.error("Error en /api/chat:", error);

@@ -119,7 +119,7 @@ export function PriceCalculator() {
           {extras.includes("chatbot") ? " (+5-10 días del chatbot)" : ""}
         </p>
         <p className="text-[11px] text-muted-foreground/70 mt-1">
-          El precio final se confirma en tu propuesta gratuita (la IA la prepara en minutos).
+          El precio final se confirma en tu propuesta gratuita (te la envío personalmente).
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-4">
           <Link

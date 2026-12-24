@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import { motion, useScroll, useSpring, MotionConfig } from "framer-motion";
+import { trackEvent } from "@/lib/analytics";
 
 /**
  * Capa de efectos inmersivos del sitio (estilo audaz):
@@ -279,14 +280,29 @@ export function SiteFx({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Tracking de clics a WhatsApp (GA4 + Meta Pixel si están configurados)
+  // Tracking de clics a WhatsApp y de CTAs marcados con data-cta.
+  // El import de analytics es estático para que el evento salga antes de
+  // cualquier navegación y no se pierda.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest?.("a[href*='wa.me']");
-      if (a) {
-        import("@/lib/analytics").then(({ trackEvent }) =>
-          trackEvent("whatsapp_click", { to: (a as HTMLAnchorElement).pathname })
-        );
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      const wa = target.closest?.("a[href*='wa.me']");
+      if (wa) {
+        const cta =
+          wa.getAttribute("data-cta") ||
+          wa.closest("[id]")?.id ||
+          "unknown";
+        trackEvent("whatsapp_click", { cta });
+        return;
+      }
+
+      const ctaEl = target.closest?.("[data-cta]");
+      if (ctaEl) {
+        trackEvent("cta_click", {
+          cta: ctaEl.getAttribute("data-cta") || "unknown",
+        });
       }
     };
     document.addEventListener("click", onClick, true);

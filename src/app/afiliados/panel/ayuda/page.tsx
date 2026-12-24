@@ -251,6 +251,11 @@ export default async function HelpPage() {
             "Recibes tu pago y ves el hash de la transacción en tu historial.",
           ]}
         />
+        <p className="text-xs text-muted-foreground">
+          En servicios con mensualidad (por ejemplo, «Setup $199 + $49/mes»), la comisión se
+          calcula sobre cada cobro que se registre. En el catálogo ves la estimación del setup
+          y de la mensualidad por separado.
+        </p>
         <div className="space-y-2 pt-2">
           {COMMISSION_STATES.map((item) => (
             <div

@@ -71,6 +71,12 @@ export function TestimonialsClient({ initialTestimonials }: Props) {
         <p className="text-muted-foreground mt-1">
           Gestiona los testimonios enviados por clientes. Solo los aprobados se muestran en el sitio.
         </p>
+        <p className="text-xs text-muted-foreground mt-2">
+          Link para pedir testimonios:{" "}
+          <code className="rounded bg-surface-hover px-1.5 py-0.5">
+            https://caskiuz.vercel.app/testimonio
+          </code>
+        </p>
       </div>
 
       {/* Stats */}

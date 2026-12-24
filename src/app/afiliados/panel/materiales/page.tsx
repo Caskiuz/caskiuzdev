@@ -11,8 +11,8 @@ export default async function MaterialsPage() {
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold">Materiales promocionales</h1>
         <p className="text-muted-foreground mt-1">
-          Copia, pega y comparte. Sin precios: tú generas el interés, Caskiuz cierra
-          la venta.
+          Copia, pega y comparte. En esta página los textos van sin precio a propósito para
+          abrir la conversación; los precios y tu comisión están siempre en «Catálogo».
         </p>
       </div>
       <SectionGuide

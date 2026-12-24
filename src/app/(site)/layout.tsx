@@ -27,7 +27,14 @@ export default async function SiteLayout({
   return (
     <SiteFx>
       <div className="flex min-h-screen flex-col">
-        <Header sessionSlot={<SiteSession />} />
+        <Header
+          sessionSlot={<SiteSession />}
+          whatsapp={config.contact_whatsapp || "584262931869"}
+          whatsappMessage={
+            config.contact_whatsapp_message ||
+            "Hola, vengo de tu web. Quiero conversar sobre un proyecto."
+          }
+        />
         <main className="flex-1">{children}</main>
         <AffiliateStrip />
         <Footer config={publicConfig} />

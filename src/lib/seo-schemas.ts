@@ -5,7 +5,11 @@
  *   (si no hay aprobados, no se fabrica schema — Google penaliza reseñas falsas)
  */
 
-import { defaultServices, serviceCategories } from "@/lib/services-defaults";
+import {
+  defaultServices,
+  serviceCategories,
+  type ServiceItem,
+} from "@/lib/services-defaults";
 
 const BASE_URL = "https://caskiuz.vercel.app";
 
@@ -16,15 +20,15 @@ function parsePrice(price: string): number | null {
   return Number(m[1].replace(/,/g, ""));
 }
 
-export function serviceCatalogSchema() {
+export function serviceCatalogSchema(services: ServiceItem[] = defaultServices) {
   const catalog = serviceCategories
     .map((cat) => {
-      const services = defaultServices.filter((s) => s.category === cat.key);
-      if (!services.length) return null;
+      const items = services.filter((s) => s.category === cat.key);
+      if (!items.length) return null;
       return {
         "@type": "OfferCatalog",
         name: cat.label,
-        itemListElement: services.map((s) => ({
+        itemListElement: items.map((s) => ({
           "@type": "Offer",
           priceCurrency: "USD",
           ...(parsePrice(s.price) !== null ? { price: parsePrice(s.price) } : {}),
@@ -46,7 +50,7 @@ export function serviceCatalogSchema() {
     description:
       "Freelance full-stack: webs y apps, chatbots de WhatsApp con IA, automatización n8n, redes sociales automatizadas y SEO para negocios en Latinoamérica.",
     areaServed: ["VE", "CO", "PE", "MX", "EC", "US"],
-    priceRange: "$99 - $999 USD",
+    priceRange: "$99 - $1,500+ USD",
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Servicios de Caskiuz",

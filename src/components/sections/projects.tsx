@@ -695,7 +695,7 @@ export function Projects() {
   const totalProjects = featured.length + sideProjects.length;
 
   return (
-    <section ref={ref} id="projects" className="relative py-24 sm:py-32">
+    <section ref={ref} id="projects" className="relative py-16 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <motion.div
@@ -705,13 +705,13 @@ export function Projects() {
           className="text-center mb-16"
         >
           <span className="text-sm font-semibold text-aff-cyan uppercase tracking-wider">
-            Portfolio
+            Trabajo real
           </span>
           <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-            Proyectos <span className="metal-text">en Vivo</span>
+            Proyectos que puedes <span className="metal-text">abrir ahora</span>
           </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Mis proyectos en vivo, sincronizados en tiempo real con GitHub y Vercel.
+            Apps y plataformas reales, en producción. No son mockups: ábrelas y mira cómo funcionan.
           </p>
         </motion.div>
 
@@ -719,7 +719,7 @@ export function Projects() {
         {loading && (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-aff-cyan" />
-            <span className="ml-3 text-muted-foreground">Cargando proyectos desde GitHub...</span>
+            <span className="ml-3 text-muted-foreground">Cargando proyectos...</span>
           </div>
         )}
 
@@ -794,7 +794,7 @@ export function Projects() {
             className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-foreground glass-card hover:border-aff-cyan/30 rounded-full transition-all duration-200 hover:shadow-lg hover:shadow-aff-cyan/5"
           >
             <Code2 className="w-4 h-4" />
-            Ver todos los proyectos en GitHub
+            Ver más proyectos en GitHub
             <ArrowUpRight className="w-4 h-4" />
           </Link>
         </motion.div>

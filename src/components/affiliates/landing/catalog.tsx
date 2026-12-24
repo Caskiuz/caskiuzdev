@@ -4,13 +4,9 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { TrendingUp } from "lucide-react";
 import type { ServiceItem } from "@/lib/services-defaults";
+import { parseServicePrice } from "@/lib/service-pricing";
 import { TIERS, formatUsd } from "@/lib/affiliate";
 import { containerVariants, itemVariants } from "../variants";
-
-function extractPrice(price: string): number | null {
-  const match = price.replace(/,/g, "").match(/\$(\d+(?:\.\d+)?)/);
-  return match ? Number(match[1]) : null;
-}
 
 export function Catalog({ services }: { services: ServiceItem[] }) {
   const ref = useRef(null);
@@ -44,7 +40,7 @@ export function Catalog({ services }: { services: ServiceItem[] }) {
           className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
         >
           {services.map((service) => {
-            const price = extractPrice(service.price);
+            const parsed = parseServicePrice(service.price);
             return (
               <motion.div
                 key={service.id}
@@ -64,17 +60,23 @@ export function Catalog({ services }: { services: ServiceItem[] }) {
                 </p>
                 <div className="mt-auto space-y-3">
                   <p className="text-sm font-semibold">{service.price}</p>
-                  {price !== null ? (
+                  {parsed.amount !== null ? (
                     <div className="rounded-xl bg-surface-hover border border-glass-border p-3">
                       <p className="text-[11px] text-muted-foreground flex items-center gap-1 mb-1">
                         <TrendingUp className="w-3 h-3 text-aff-cyan" /> Tu comisión
                       </p>
                       <p className="text-sm font-bold text-aff-cyan">
-                        {formatUsd(price * minRate)} — {formatUsd(price * maxRate)}
+                        {formatUsd(parsed.amount * minRate)} — {formatUsd(parsed.amount * maxRate)}
                       </p>
                       <p className="text-[10px] text-muted-foreground mt-0.5">
                         según tu nivel ({Math.round(minRate * 100)}% – {Math.round(maxRate * 100)}%)
                       </p>
+                      {parsed.basis === "setup" && parsed.monthlyAmount !== null && (
+                        <p className="text-[10px] text-aff-cyan mt-1">
+                          + {formatUsd(parsed.monthlyAmount * minRate)}–{formatUsd(parsed.monthlyAmount * maxRate)}/mes
+                          por la mensualidad
+                        </p>
+                      )}
                     </div>
                   ) : (
                     <div className="rounded-xl bg-surface-hover border border-glass-border p-3">

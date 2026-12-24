@@ -2,8 +2,8 @@
  * Asistente de IA de Caskiuz (Gemini, plan gratis) — usa el cliente compartido
  * src/lib/gemini.ts. Sin GEMINI_API_KEY el chat se desactiva limpiamente.
  *
- * El bloque de servicios/precios del system prompt se genera automáticamente
- * desde services-defaults.ts: la IA siempre cita los precios reales de la web.
+ * El bloque de servicios/precios del system prompt se genera con el catálogo
+ * publicado (o con los defaults si no hay DB): la IA cita los precios de la web.
  */
 
 import { callAI, textEnabled } from "@/lib/ai-router";
@@ -11,6 +11,7 @@ import {
   defaultServices,
   defaultMonthlyPlans,
   serviceCategories,
+  type ServiceItem,
 } from "@/lib/services-defaults";
 
 export { textEnabled as chatEnabled };
@@ -22,10 +23,10 @@ export interface ChatMessage {
 
 /** Base de conocimiento de servicios generada desde el inventario real.
  *  Exportada: la reutiliza lead-ai (proposals) y el prospector. */
-export function buildServicesKnowledge(): string {
+export function buildServicesKnowledge(services: ServiceItem[] = defaultServices): string {
   const lines: string[] = ['SERVICIOS Y PRECIOS ACTUALES DE CASKIUZ (en USD, usa EXACTAMENTE estos):'];
   for (const cat of serviceCategories) {
-    const svcs = defaultServices.filter((s) => s.category === cat.key);
+    const svcs = services.filter((s) => s.category === cat.key);
     const plans = cat.planGroup
       ? defaultMonthlyPlans.filter((p) => p.group === cat.planGroup)
       : [];
@@ -43,10 +44,11 @@ export function buildServicesKnowledge(): string {
   return lines.join("\n");
 }
 
-/** Base de conocimiento del negocio y del programa de afiliados */
-const SYSTEM_PROMPT = `Eres el asistente virtual oficial de Caskiuz (caskiuz.vercel.app), un desarrollador full-stack freelance profesional. Respondes SIEMPRE en español, de forma breve (máximo 120 palabras), amable y directa. Usa emojis con moderación. Si no sabes algo, invita a escribir por WhatsApp o al formulario de contacto. Nunca inventes precios, plazos ni condiciones: usa SOLO los de abajo.
+/** Base de conocimiento del negocio y del programa de afiliados, con el catálogo publicado. */
+function buildSystemPrompt(services: ServiceItem[] = defaultServices): string {
+  return `Eres el asistente virtual oficial de Caskiuz (caskiuz.vercel.app), un desarrollador full-stack freelance profesional. Respondes SIEMPRE en español, de forma breve (máximo 120 palabras), amable y directa. Usa emojis con moderación. Si no sabes algo, invita a escribir por WhatsApp o al formulario de contacto. Nunca inventes precios, plazos ni condiciones: usa SOLO los de abajo.
 
-${buildServicesKnowledge()}
+${buildServicesKnowledge(services)}
 
 Política de pago: los proyectos one-time inician con 50% de anticipo y 50% al finalizar; los planes mensuales se facturan por adelantado cada mes.
 Métodos de pago que aceptamos de los clientes: Zelle, PayPal, Western Union, Binance y cripto (USDT, USDC, Bitcoin) según la red. Los datos exactos de cada cuenta NO son públicos (por privacidad): se comparten al confirmar el proyecto y están disponibles para los afiliados en su panel → Catálogo.
@@ -65,8 +67,12 @@ PROGRAMA DE AFILIADOS (caskiuz.vercel.app/afiliados):
 - Está prohibido auto-comprar o usar familiares para cobrar comisiones; el incumplimiento suspende la cuenta.
 
 CONTACTO: WhatsApp directo y formulario en la web (sección Contacto). Horario de atención: lunes a viernes, 9AM - 6PM (GMT-4).`;
+}
 
-export async function chatWithGemini(history: ChatMessage[]): Promise<string> {
+export async function chatWithGemini(
+  history: ChatMessage[],
+  services: ServiceItem[] = defaultServices
+): Promise<string> {
   // Router multi-proveedor (Gemini → OpenRouter → Groq → Pollinations):
   // el asistente responde aunque la cuota diaria de Gemini esté agotada.
   const result = await callAI({
@@ -74,7 +80,7 @@ export async function chatWithGemini(history: ChatMessage[]): Promise<string> {
       role: m.role === "user" ? ("user" as const) : ("model" as const),
       text: m.content.slice(0, 1500),
     })),
-    system: SYSTEM_PROMPT,
+    system: buildSystemPrompt(services),
     temperature: 0.5,
     maxOutputTokens: 1200,
     timeoutMs: 45000,

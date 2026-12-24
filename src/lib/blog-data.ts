@@ -276,7 +276,7 @@ La diferencia entre extremos casi nunca es calidad: es estructura de costos. Una
 
 ## Cómo lo hacemos en Caskiuz
 
-Trabajo con precios publicados y transparentes: [landing page desde $149](/servicios/desarrollo-web), web apps desde $299 y e-commerce desde $699, con entrega en 1-3 semanas y pago 50% al iniciar / 50% al entregar. El proceso es directo: me cuentas tu negocio en [3 pasos](/#contact) y una IA prepara una propuesta preliminar gratis en minutos, con el precio final antes de empezar.
+Trabajo con precios publicados y transparentes: [landing page desde $149](/servicios/desarrollo-web), web apps desde $299 y e-commerce desde $699, con entrega en 1-3 semanas y pago 50% al iniciar / 50% al entregar. El proceso es directo: me cuentas tu negocio en [2 pasos](/#contact) y te respondo personalmente con una propuesta clara y el precio final antes de empezar.
 
 ## Conclusión
 
@@ -328,7 +328,7 @@ Solo tu número de WhatsApp Business y una conversación de 20 minutos sobre tu 
 
 ## Conclusión
 
-Si tu negocio recibe más de 10 mensajes al día por WhatsApp, un chatbot se paga solo: cada conversación respondida a tiempo es una venta que antes se escapaba. Empieza con la cotización en 3 pasos y la propuesta preliminar es gratis.`,
+Si tu negocio recibe más de 10 mensajes al día por WhatsApp, un chatbot se paga solo: cada conversación respondida a tiempo es una venta que antes se escapaba. Empieza con la cotización en 2 pasos y la primera consulta es gratis.`,
   },
   {
     title: "5 automatizaciones que toda pequeña empresa puede implementar con IA",
@@ -364,7 +364,7 @@ Un dashboard que se llena solo: ventas de la semana, producto más pedido, clien
 
 ## Cómo empezar sin romper el presupuesto
 
-El orden correcto: primero la automatización que responde dinero directo (WhatsApp), luego la que trae clientes (prospección), luego la que mantiene presencia (redes). Empieza con [una cotización en 3 pasos](/#contact) — la propuesta preliminar es gratis y te dice exactamente qué automatizar primero según tu caso.
+El orden correcto: primero la automatización que responde dinero directo (WhatsApp), luego la que trae clientes (prospección), luego la que mantiene presencia (redes). Empieza con [una cotización en 2 pasos](/#contact) — la primera consulta es gratis y te dice exactamente qué automatizar primero según tu caso.
 
 ## Conclusión
 
@@ -408,7 +408,7 @@ Ocultar precios genera desconfianza y filtra mal los contactos. Mostrar "desde $
 
 ## 7. Formulario que no parece trámite
 
-Los formularios de 12 campos no se llenan. Un [flujo de 3 pasos con opciones táctiles](/#contact) convierte 3-5 veces más, porque se siente como una conversación, no como un banco.
+Los formularios de 12 campos no se llenan. Un [flujo de 2 pasos con opciones táctiles](/#contact) se siente como una conversación, no como un banco.
 
 ## Bonus: la web que aprende
 
@@ -506,7 +506,7 @@ El error común es instalarlo y abandonarlo: los flujos mal diseñados se rompen
 
 ## Conclusión
 
-Zapier para probar ideas pequeñas; n8n para negocios serios que van a crecer. Y si la decisión te abruma, [cotiza en 3 pasos](/#contact) y te digo honestamente cuál te conviene según tu caso — aunque la respuesta sea que aún no necesitas ninguna.`,
+Zapier para probar ideas pequeñas; n8n para negocios serios que van a crecer. Y si la decisión te abruma, [cotiza en 2 pasos](/#contact) y te digo honestamente cuál te conviene según tu caso — aunque la respuesta sea que aún no necesitas ninguna.`,
   },
 ];
 

@@ -11,10 +11,10 @@ export const runtime = "edge";
 export async function GET(request: NextRequest) {
   const title =
     request.nextUrl.searchParams.get("title") ||
-    "Full-Stack Developer & Software Architect";
+    "Webs que te traen clientes";
   const subtitle =
     request.nextUrl.searchParams.get("subtitle") ||
-    "React · Next.js · Node.js · MySQL";
+    "Páginas web, tiendas y automatización con IA";
 
   return new ImageResponse(
     <OgTemplate title={title} subtitle={subtitle} badge="caskiuz.vercel.app" />,

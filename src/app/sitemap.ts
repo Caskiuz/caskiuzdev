@@ -2,7 +2,7 @@ import { MetadataRoute } from "next";
 import { getAllBlogSlugs, getBlogPost } from "@/lib/blog-data";
 
 const BASE_URL = "https://caskiuz.vercel.app";
-const SITE_DEPLOY_DATE = new Date("2026-11-25"); // última actualización estructural
+const SITE_DEPLOY_DATE = new Date("2026-12-24"); // última actualización estructural
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/blog",
     "/recursos",
     "/auditoria",
+    "/proyectos-a-medida",
     "/cv",
     "/afiliados",
     "/afiliados/faq",
@@ -24,6 +25,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ? 1
         : route === "/afiliados"
           ? 0.9
+          : route === "/proyectos-a-medida"
+            ? 0.9
           : route === "/auditoria"
             ? 0.9
             : route === "/recursos"

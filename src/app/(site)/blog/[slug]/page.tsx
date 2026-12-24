@@ -345,13 +345,13 @@ export default async function BlogPost({ params }: BlogPostPageProps) {
             <p className="text-sm text-muted-foreground mb-4">
               Webs desde <span className="text-aff-cyan font-semibold">$149 USD</span> ·
               Chatbots de WhatsApp desde <span className="text-aff-cyan font-semibold">$199</span> ·
-              Propuesta preliminar con IA en minutos.
+              Te respondo personalmente el mismo día hábil.
             </p>
             <Link
               href="/#contact"
               className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold btn-aff rounded-xl"
             >
-              Cotizar en 3 pasos →
+              Cuéntame tu proyecto →
             </Link>
             <p className="text-xs text-muted-foreground mt-3">
               ¿Tienes audiencia?{" "}

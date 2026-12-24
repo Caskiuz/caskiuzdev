@@ -150,7 +150,7 @@ export const defaultServices: ServiceItem[] = [
     title: "Cámaras con Seguimiento Inteligente",
     description:
       "Le agregamos inteligencia a tus cámaras: visión por computador para seguimiento de video en tiempo real, detección de personas, vehículos y placas, con alertas al instante.",
-    price: "Cotización personalizada",
+    price: "Desde $1,500 USD",
     category: "vision-ia",
     features: [
       "Seguimiento inteligente de video en vivo",
@@ -168,7 +168,7 @@ export const defaultServices: ServiceItem[] = [
     title: "Tracking de Mercancías & Contenedores",
     description:
       "Seguimiento inteligente de mercancías y contenedores: combinamos cámaras, sensores y GPS con IA para que sepas dónde está tu carga en todo momento.",
-    price: "Cotización personalizada",
+    price: "Desde $1,500 USD",
     category: "vision-ia",
     features: [
       "Rastreo de contenedores y mercancías",
@@ -186,7 +186,7 @@ export const defaultServices: ServiceItem[] = [
     title: "Dispositivos Inteligentes a Medida",
     description:
       "Convertimos cualquier herramienta electrónica en un dispositivo inteligente mediando software e IA: básculas, sensores, máquinas, flota — si tiene datos, lo hacemos inteligente.",
-    price: "Cotización personalizada",
+    price: "Desde $1,500 USD",
     category: "vision-ia",
     features: [
       "Cualquier hardware + software + IA",
@@ -271,6 +271,24 @@ export const defaultServices: ServiceItem[] = [
     ],
     popular: false,
     deliveryTime: "3-5 días",
+  },
+  {
+    id: "s10",
+    icon: "Rocket",
+    title: "Proyectos a medida",
+    description:
+      "Plataformas web, SaaS, integraciones con IA y sistemas internos. Si tu proyecto no cabe en un plan cerrado, lo diseñamos y construimos por fases.",
+    price: "Desde $1,500 USD",
+    category: "desarrollo",
+    features: [
+      "Diagnóstico inicial y propuesta con alcance",
+      "Arquitectura, desarrollo y demos semanales",
+      "Integraciones, pagos y automatización con IA",
+      "Pago 50% inicio / 50% entrega o por fases",
+      "Propuesta escrita en 24-48 h",
+    ],
+    popular: false,
+    deliveryTime: "4-8 semanas",
   },
 
   // ─── 🚀 Producto ───
@@ -616,10 +634,21 @@ export const defaultMonthlyPlans: MonthlyPlan[] = [
 /**
  * Merge DB services with defaults. DB services take priority by ID.
  * New defaults not yet in DB are appended so they appear automatically.
+ * Un servicio guardado con el antiguo "Cotización personalizada" recupera el
+ * precio base del catálogo: ningún servicio conocido se queda sin precio ni
+ * sin comisión para afiliados.
  */
 export function mergeServices(dbServices: ServiceItem[]): ServiceItem[] {
   if (dbServices.length === 0) return defaultServices;
   const dbIds = new Set(dbServices.map((s) => s.id));
   const newDefaults = defaultServices.filter((s) => !dbIds.has(s.id));
-  return [...dbServices, ...newDefaults];
+  const defaultsById = new Map(defaultServices.map((s) => [s.id, s]));
+  return [...dbServices, ...newDefaults].map((service) => {
+    const needsPrice =
+      !service.price?.trim() ||
+      /^cotizaci[oó]n personalizada$/i.test(service.price.trim());
+    if (!needsPrice) return service;
+    const fallback = defaultsById.get(service.id);
+    return fallback ? { ...service, price: fallback.price } : service;
+  });
 }

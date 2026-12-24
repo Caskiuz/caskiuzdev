@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import { Code2, Briefcase, GraduationCap, Heart, MapPin, Coffee } from "lucide-react";
+import { Code2, Briefcase, GraduationCap, MapPin, Coffee } from "lucide-react";
 
 interface AboutProps {
   config?: Record<string, string>;
@@ -22,14 +22,14 @@ export function About({ config = {} }: AboutProps) {
     {
       year: c("about_tl_2_year", "2022 — 2024"),
       title: c("about_tl_2_title", "Full-Stack Developer"),
-      company: c("about_tl_2_company", "Agencia Digital TechCo"),
+      company: c("about_tl_2_company", "Agencia digital"),
       description: c("about_tl_2_desc", "Lideré el equipo de frontend en proyectos React/Next.js. Implementé CI/CD pipelines y migraciones a TypeScript."),
       icon: Briefcase,
     },
     {
       year: c("about_tl_3_year", "2020 — 2022"),
       title: c("about_tl_3_title", "Backend Developer"),
-      company: c("about_tl_3_company", "Startup Fintech"),
+      company: c("about_tl_3_company", "Startup fintech"),
       description: c("about_tl_3_desc", "Diseñé e implementé APIs RESTful con Node.js y MySQL. Construí microservicios para procesamiento de pagos."),
       icon: GraduationCap,
     },
@@ -77,10 +77,10 @@ export function About({ config = {} }: AboutProps) {
                 {bioTitleCompleto.split(bioHighlight)[1]}
               </h3>
               <p className="text-muted-foreground leading-relaxed mb-3 text-sm">
-                {c("about_bio_p1", "Soy un desarrollador full-stack apasionado por crear productos digitales que marcan la diferencia. Mi enfoque combina excelencia técnica con pensamiento estratégico, asegurando que cada línea de código contribuya al éxito del negocio.")}
+                {c("about_bio_p1", "Ayudo a negocios y emprendedores a tener una presencia digital que trabaja para ellos: webs rápidas, tiendas que venden y automatizaciones que ahorran tiempo.")}
               </p>
               <p className="text-muted-foreground leading-relaxed mb-5 text-sm">
-                {c("about_bio_p2", "Me especializo en el ecosistema React/Next.js para frontend y Node.js/MySQL para backend, con experiencia en arquitecturas serverless, microservicios y despliegues en la nube.")}
+                {c("about_bio_p2", "Trabajo directo contigo, sin intermediarios. Me encargo del diseño, el desarrollo, la publicación y el soporte, y te explico cada paso sin tecnicismos.")}
               </p>
 
               {/* Quick facts */}
@@ -103,7 +103,7 @@ export function About({ config = {} }: AboutProps) {
                       {c("about_quick_avail_label", "Disponible")}
                     </div>
                     <div className="text-sm font-medium">
-                      {c("about_quick_avail_value", "Full-Time")}
+                      {c("about_quick_avail_value", "Nuevos proyectos")}
                     </div>
                   </div>
                 </div>

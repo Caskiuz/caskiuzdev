@@ -157,6 +157,11 @@ export function ServicesEditor({ initialServices }: Props) {
                 placeholder="Desde $800 USD"
                 className="w-full px-3 py-2 rounded-lg bg-surface border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all text-sm"
               />
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Incluye un monto con $. El catálogo de afiliados usa este mismo precio y
+                calcula la comisión sobre el primer monto (setup, o mensualidad si el precio
+                es solo /mes).
+              </p>
             </div>
             <div className="sm:col-span-2">
               <label className="block text-xs font-medium mb-1.5">Descripción</label>
@@ -232,7 +237,7 @@ export function ServicesEditor({ initialServices }: Props) {
         title="Reemplaza la lista con el inventario por defecto del código. Debes presionar Guardar para aplicarlo."
       >
         <RotateCcw className="w-4 h-4" />
-        Restaurar inventario por defecto (21 servicios con sus precios actualizados)
+        Restaurar inventario por defecto ({defaultServices.length} servicios con sus precios actualizados)
       </button>
 
       {/* Save bar */}

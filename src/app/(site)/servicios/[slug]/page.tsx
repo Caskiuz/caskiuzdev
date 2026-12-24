@@ -2,10 +2,14 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, MessageCircle, Clock } from "lucide-react";
-import { defaultServices, defaultMonthlyPlans, serviceCategories } from "@/lib/services-defaults";
+import { defaultMonthlyPlans, serviceCategories } from "@/lib/services-defaults";
+import { getPublishedServices } from "@/lib/services-config";
 import { JsonLd } from "@/components/seo/json-ld";
+import { WhatsAppCTA } from "@/components/ui/whatsapp-cta";
 
 const BASE_URL = "https://caskiuz.vercel.app";
+
+export const revalidate = 300;
 
 interface LandingDef {
   categoryKey: string;
@@ -34,7 +38,7 @@ const LANDINGS: Record<string, LandingDef> = {
     faqs: [
       {
         q: "¿Cuánto cuesta una página web profesional?",
-        a: "En Caskiuz una landing page profesional cuesta desde $149 USD y una aplicación web completa desde $299 USD. La competencia cobra $400-800 por lo mismo. El pago es 50% al iniciar y 50% al entregar, y la entrega toma 1-2 semanas.",
+        a: "En Caskiuz una landing page profesional cuesta desde $149 USD y una aplicación web completa desde $299 USD. El pago es 50% al iniciar y 50% al entregar, y la entrega toma 1-2 semanas. El precio final te lo doy por escrito según el alcance.",
       },
       {
         q: "¿Qué incluye el precio?",
@@ -161,7 +165,9 @@ export default async function ServiciosLanding({
   if (!def) notFound();
 
   const category = serviceCategories.find((c) => c.key === def.categoryKey);
-  const services = defaultServices.filter((s) => s.category === def.categoryKey);
+  const services = (await getPublishedServices()).filter(
+    (s) => s.category === def.categoryKey
+  );
   const plans = category?.planGroup
     ? defaultMonthlyPlans.filter((p) => p.group === category.planGroup)
     : [];
@@ -222,19 +228,25 @@ export default async function ServiciosLanding({
           <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
             <Link
               href="/#contact"
+              data-cta="landing-form"
               className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold btn-aff rounded-xl"
             >
-              Cotizar en 3 pasos →
+              Cuéntame tu proyecto →
             </Link>
-            <a
-              href="https://wa.me/584262931869?text=Hola%20Caskiuz!%20%F0%9F%91%8B%20Vengo%20de%20tu%20web%20y%20quiero%20cotizar%20un%20proyecto."
-              target="_blank"
-              rel="noopener noreferrer"
+            <WhatsAppCTA
+              phone="584262931869"
+              message="Hola, vengo de tu web y quiero cotizar un proyecto."
+              cta="landing-whatsapp"
               className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#25D366] hover:bg-[#22c55e] rounded-xl transition-colors"
             >
               <MessageCircle className="w-4 h-4" /> WhatsApp directo
-            </a>
+            </WhatsAppCTA>
           </div>
+          <p className="mt-4 text-sm text-muted-foreground">
+            <Link href="/proyectos-a-medida" className="text-aff-cyan hover:underline">
+              ¿Es un proyecto más grande? Mira cómo trabajo →
+            </Link>
+          </p>
         </div>
 
         {/* Planes */}
@@ -322,10 +334,11 @@ export default async function ServiciosLanding({
         <div className="text-center relative overflow-hidden rounded-2xl bg-gradient-to-r from-aff-blue/10 via-aff-blue/5 to-aff-cyan/10 border border-aff-blue/20 p-8">
           <h2 className="text-2xl font-bold mb-2">¿Listo para empezar?</h2>
           <p className="text-sm text-muted-foreground mb-5 max-w-md mx-auto">
-            3 pasos rápidos y recibes una propuesta preliminar con IA en minutos. Sin compromiso.
+            Cuéntame tu proyecto en 2 pasos y te respondo personalmente. Sin compromiso.
           </p>
           <Link
             href="/#contact"
+            data-cta="landing-final-form"
             className="inline-flex items-center gap-2 px-8 py-3.5 text-sm font-semibold btn-aff rounded-xl"
           >
             Empezar ahora →

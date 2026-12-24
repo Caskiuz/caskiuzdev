@@ -9,8 +9,8 @@ import { AffiliateFaq } from "@/components/affiliates/landing/faq";
 import { FinalCta } from "@/components/affiliates/landing/cta";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getSiteConfigByGroup } from "@/lib/site-config";
+import { getPublishedServices } from "@/lib/services-config";
 import { getActiveClientPaymentMethods } from "@/lib/payments";
-import { mergeServices, type ServiceItem } from "@/lib/services-defaults";
 
 const BASE_URL = "https://caskiuz.vercel.app";
 
@@ -86,13 +86,7 @@ const FAQ_JSON_LD = {
 export default async function AffiliatesPage() {
   const groups = await getSiteConfigByGroup();
   const affiliateConfig = groups["affiliates"] ?? {};
-  const servicesData = affiliateConfig["services_data"];
-  let services: ServiceItem[] = [];
-  try {
-    services = mergeServices(servicesData ? JSON.parse(servicesData) : []);
-  } catch {
-    services = mergeServices([]);
-  }
+  const services = await getPublishedServices();
 
   const c = (key: string, fallback: string) => affiliateConfig[key] || fallback;
   // Solo id y nombre: los datos de las cuentas no viajan al navegador público.

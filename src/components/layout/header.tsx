@@ -3,31 +3,42 @@
 import { useState, useEffect, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "next-themes";
-import { Menu, X, Sun, Moon } from "lucide-react";
+import { Menu, X, Sun, Moon, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { useReferralCode, appendReferralCode } from "@/lib/referral-cookie";
 import { cn } from "@/lib/utils";
 
 const emptySubscribe = () => () => {};
 
 const navLinks = [
   { href: "/#home", label: "Inicio" },
-  { href: "/#projects", label: "Proyectos" },
   { href: "/#services", label: "Servicios" },
-  { href: "/#tech-stack", label: "Stack" },
+  { href: "/#projects", label: "Proyectos" },
   { href: "/#about", label: "Sobre mí" },
   { href: "/blog", label: "Blog" },
   { href: "/recursos", label: "Recursos" },
-  { href: "/afiliados", label: "Afiliados" },
   { href: "/#contact", label: "Contacto" },
 ];
 
-export function Header({ sessionSlot }: { sessionSlot?: React.ReactNode }) {
+export function Header({
+  sessionSlot,
+  whatsapp = "584262931869",
+  whatsappMessage = "Hola, vengo de tu web. Quiero conversar sobre un proyecto.",
+}: {
+  sessionSlot?: React.ReactNode;
+  whatsapp?: string;
+  whatsappMessage?: string;
+}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { theme, setTheme } = useTheme();
+  const referralCode = useReferralCode();
   // Evita el parpadeo de hidratación del toggle de tema sin setState en efecto
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const waHref = `https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
+    appendReferralCode(whatsappMessage, referralCode)
+  )}`;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -59,8 +70,7 @@ export function Header({ sessionSlot }: { sessionSlot?: React.ReactNode }) {
             </span>
           </Link>
 
-          {/* Desktop nav (desde lg para evitar solapes con el CTA en tablets).
-              Padding ajustado para que quepan 9 links sin desbordar en lg. */}
+          {/* Desktop nav (desde xl para evitar solapes con el CTA en tablets). */}
           <div className="hidden xl:flex items-center gap-0">
             {navLinks.map((link) => (
               <Link
@@ -89,12 +99,16 @@ export function Header({ sessionSlot }: { sessionSlot?: React.ReactNode }) {
                 )}
               </button>
             )}
-            <Link
-              href="/#contact"
-              className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-hover rounded-full transition-all duration-200 shadow-lg shadow-primary/25 hover:shadow-primary/40 whitespace-nowrap"
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cta="header-whatsapp"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#25D366] hover:bg-[#22c55e] rounded-full transition-all duration-200 shadow-lg shadow-[#25D366]/25 hover:shadow-[#25D366]/40 whitespace-nowrap"
             >
-              ¡Hablemos!
-            </Link>
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp
+            </a>
           </div>
 
           {/* Mobile menu button */}
@@ -154,13 +168,17 @@ export function Header({ sessionSlot }: { sessionSlot?: React.ReactNode }) {
                   </Link>
                 </motion.div>
               ))}
-              <Link
-                href="/#contact"
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cta="mobile-menu-whatsapp"
                 onClick={() => setIsMobileOpen(false)}
-                className="block mt-3 px-4 py-3 text-center text-sm font-medium text-white bg-primary hover:bg-primary-hover rounded-full transition-all"
+                className="flex items-center justify-center gap-2 mt-3 px-4 py-3 text-center text-sm font-medium text-white bg-[#25D366] hover:bg-[#22c55e] rounded-full transition-all"
               >
-                ¡Hablemos! 💬
-              </Link>
+                <MessageCircle className="w-4 h-4" />
+                Cuéntame tu proyecto por WhatsApp
+              </a>
             </div>
           </motion.div>
         )}

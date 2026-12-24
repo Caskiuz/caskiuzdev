@@ -88,13 +88,13 @@ export default function RecursosPage() {
             </h2>
             <p className="text-sm text-muted-foreground max-w-md mx-auto mb-5">
               Webs desde $149 · Chatbots de WhatsApp con IA · Redes sociales
-              automatizadas. Propuesta preliminar con IA en minutos.
+              automatizadas. Te respondo personalmente el mismo día hábil.
             </p>
             <Link
               href="/#contact"
               className="inline-flex items-center gap-2 px-8 py-3.5 text-sm font-semibold btn-aff rounded-xl"
             >
-              Cotizar en 3 pasos →
+              Cuéntame tu proyecto →
             </Link>
           </div>
         </div>

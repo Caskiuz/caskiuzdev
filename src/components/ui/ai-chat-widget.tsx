@@ -35,9 +35,9 @@ interface SpeechRecognitionLike {
 
 const QUICK_QUESTIONS = [
   "¿Cuánto cuesta una página web?",
+  "Quiero un proyecto a medida",
   "Recomiéndame un servicio para mi negocio",
   "Quiero una cotización",
-  "¿Cómo me uno al programa de afiliados?",
 ];
 
 const STORAGE_KEY = "caskiuz_chat_history";
@@ -55,6 +55,7 @@ export function AiChatWidget({ whatsapp = "584262931869" }: { whatsapp?: string 
   )}`;
   const [available, setAvailable] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
+  const chatOpenTracked = useRef(false);
   const [banner, setBanner] = useState(false);
   const [messages, setMessages] = useState<ChatMsg[]>(() => {
     if (typeof window === "undefined") return [];
@@ -136,6 +137,8 @@ export function AiChatWidget({ whatsapp = "584262931869" }: { whatsapp?: string 
       rec.onend = () => setListening(false);
       rec.onerror = () => setListening(false);
       recognitionRef.current = rec;
+      // La API de voz solo existe en el navegador y se detecta tras el montaje.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setVoiceSupported(true);
     } catch {
       setVoiceSupported(false);
@@ -528,6 +531,10 @@ export function AiChatWidget({ whatsapp = "584262931869" }: { whatsapp?: string 
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.96 }}
         onClick={() => {
+          if (!open && !chatOpenTracked.current) {
+            chatOpenTracked.current = true;
+            trackEvent("chat_open");
+          }
           setOpen((v) => !v);
           dismissBanner();
         }}

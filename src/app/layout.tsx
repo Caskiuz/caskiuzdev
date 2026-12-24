@@ -19,23 +19,22 @@ const geistMono = Geist_Mono({
 const BASE_URL = "https://caskiuz.vercel.app";
 
 export const metadata: Metadata = {
-  title: "Caskiuz | Full-Stack Developer & Software Architect",
+  title: "Caskiuz | Desarrollo web, apps y automatización con IA",
   description:
-    "Full-Stack Developer especializado en React, Next.js, Node.js y MySQL. Construyo aplicaciones web y mobile que escalan tu negocio al siguiente nivel. ¡Contáctame por WhatsApp!",
+    "Diseño y desarrollo páginas web, tiendas online y automatizaciones con IA para negocios en Latinoamérica. Precios claros desde $149 USD. Escríbeme y te digo cuánto cuesta tu proyecto.",
   keywords: [
     "Caskiuz",
-    "full-stack developer",
-    "software architect",
-    "React",
-    "Next.js",
-    "Node.js",
-    "MySQL",
-    "desarrollo web",
-    "web development",
+    "diseño web",
+    "páginas web para negocios",
+    "tiendas online",
+    "automatización con IA",
+    "chatbot WhatsApp",
+    "desarrollo web Venezuela",
     "freelance",
+    "desarrollo web",
     "desarrollador web",
     "programador",
-    "portfolio",
+    "full-stack developer",
   ],
   authors: [{ name: "Caskiuz" }],
   creator: "Caskiuz",
@@ -54,25 +53,25 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "es_ES",
-    siteName: "Caskiuz Portfolio",
-    title: "Caskiuz | Full-Stack Developer & Software Architect",
+    siteName: "Caskiuz",
+    title: "Caskiuz | Desarrollo web, apps y automatización con IA",
     description:
-      "Full-Stack Developer especializado en React, Next.js, Node.js y MySQL. Construyo aplicaciones web y mobile que escalan tu negocio.",
+      "Páginas web, tiendas online y automatizaciones con IA para que tu negocio venda más. Precios claros desde $149 USD.",
     url: BASE_URL,
     images: [
       {
         url: "/api/og",
         width: 1200,
         height: 630,
-        alt: "Caskiuz - Full-Stack Developer | React, Next.js, Node.js",
+        alt: "Caskiuz — webs, tiendas y automatización con IA",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Caskiuz | Full-Stack Developer & Software Architect",
+    title: "Caskiuz | Desarrollo web, apps y automatización con IA",
     description:
-      "Full-Stack Developer especializado en React, Next.js, Node.js y MySQL. Construyo aplicaciones web y mobile que escalan tu negocio.",
+      "Páginas web, tiendas online y automatizaciones con IA para que tu negocio venda más. Precios claros desde $149 USD.",
     images: ["/api/og"],
   },
   metadataBase: new URL(BASE_URL),
@@ -107,10 +106,10 @@ export default function RootLayout({
             "@graph": [
               {
                 "@type": "WebSite",
-                name: "Caskiuz Portfolio",
+                name: "Caskiuz",
                 url: BASE_URL,
                 description:
-                  "Full-Stack Developer especializado en React, Next.js, Node.js y MySQL.",
+                  "Páginas web, tiendas online y automatizaciones con IA para negocios en Latinoamérica.",
                 inLanguage: "es",
               },
               {
