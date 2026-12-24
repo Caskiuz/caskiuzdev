@@ -2,6 +2,13 @@
 
 Fecha: 2026-12-24.
 
+## Estado tras la mitigación
+
+- El deployment del commit `7ff3197` terminó con éxito. La home y `/proyectos-a-medida` ya responden 200 con la versión nueva.
+- La causa real de los deploys fallidos era `vercel.json`: su `buildCommand` ejecutaba `npx prisma db push && next build`. Ya usa `npm run build`.
+- El formulario de contacto se probó en producción con la base caída: respondió `201 { success: true, id: 0, fallback: true }`. El aviso debe haber llegado por Telegram/correo.
+- La base de datos sigue desaparecida. `GET /api/testimonials` y `POST /api/admin/login` devuelven 500; el panel de afiliados, las comisiones y el guardado de leads no funcionan.
+
 ## Qué pasó
 
 - El host de MySQL configurado en `DATABASE_URL` (servicio de Aiven del proyecto) ya **no resuelve en DNS**. No es un fallo del código ni del navegador.
