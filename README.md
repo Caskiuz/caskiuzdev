@@ -113,8 +113,11 @@ El proyecto usa **MySQL en Aiven** (plan gratuito). El schema de Prisma define l
 
 ```bash
 npx prisma db push          # Crear/actualizar tablas
+npm run admin:create        # Crear administradores iniciales (si la base es nueva)
 npx prisma studio           # UI para explorar datos
 ```
+
+El build de Vercel ya no ejecuta `prisma db push`; el schema se aplica con `npm run db:push` cuando haya una base disponible.
 
 ---
 

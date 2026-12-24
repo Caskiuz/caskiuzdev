@@ -6,11 +6,83 @@ import { notifyNewLead } from "@/lib/notifications";
 import { scoreLead, draftVisitorReply } from "@/lib/lead-ai";
 import { sendEmail, emailShell, isEmailConfigured } from "@/lib/email";
 import { sendMetaEvent } from "@/lib/meta-capi";
+import {
+  escapeTelegramHtml,
+  sendTelegramMessage,
+  telegramConfigured,
+} from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
 
 /** Ventana en la que un clic previo sigue sirviendo para el rescate por IP. */
 const IP_MATCH_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+const OWNER_EMAIL = process.env.ADMIN_EMAIL || "rijarwow@gmail.com";
+
+interface FallbackLead {
+  name: string;
+  email: string;
+  phone: string | null;
+  service: string | null;
+  message: string;
+  source: string;
+  ref: string;
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] as string
+  );
+}
+
+/**
+ * Si la base de datos no responde, el lead no puede guardarse ni aparecer en
+ * el panel. En vez de perderlo, se avisa al dueño por Telegram y/o email.
+ */
+async function notifyFallbackLead(lead: FallbackLead): Promise<boolean> {
+  let sent = false;
+
+  if (telegramConfigured()) {
+    const telegramText = [
+      "<b>Nuevo lead — base de datos no disponible</b>",
+      `Nombre: ${escapeTelegramHtml(lead.name)}`,
+      `Email: ${escapeTelegramHtml(lead.email)}`,
+      lead.phone ? `WhatsApp: ${escapeTelegramHtml(lead.phone)}` : null,
+      lead.service ? `Servicio: ${escapeTelegramHtml(lead.service)}` : null,
+      `Origen: ${escapeTelegramHtml(lead.source)}`,
+      lead.ref ? `Referido: ${escapeTelegramHtml(lead.ref)}` : null,
+      "",
+      escapeTelegramHtml(lead.message.slice(0, 3000)),
+    ]
+      .filter((line): line is string => line !== null)
+      .join("\n");
+
+    sent = (await sendTelegramMessage(telegramText)) || sent;
+  }
+
+  if (isEmailConfigured()) {
+    const subject = `Nuevo lead (respaldo): ${lead.name.replace(/[\r\n]+/g, " ").slice(0, 80)}`;
+    const html = emailShell(`
+      <h2 style="margin:0 0 16px;">Nuevo lead — base de datos no disponible</h2>
+      <p style="margin:0 0 8px;"><strong>Nombre:</strong> ${escapeHtml(lead.name)}</p>
+      <p style="margin:0 0 8px;"><strong>Email:</strong> ${escapeHtml(lead.email)}</p>
+      ${lead.phone ? `<p style="margin:0 0 8px;"><strong>WhatsApp:</strong> ${escapeHtml(lead.phone)}</p>` : ""}
+      ${lead.service ? `<p style="margin:0 0 8px;"><strong>Servicio:</strong> ${escapeHtml(lead.service)}</p>` : ""}
+      <p style="margin:0 0 8px;"><strong>Origen:</strong> ${escapeHtml(lead.source)}</p>
+      ${lead.ref ? `<p style="margin:0 0 8px;"><strong>Referido:</strong> ${escapeHtml(lead.ref)}</p>` : ""}
+      <p style="margin:16px 0 8px;"><strong>Mensaje:</strong></p>
+      <p style="margin:0;white-space:pre-wrap;">${escapeHtml(lead.message)}</p>
+    `);
+
+    sent =
+      (await sendEmail({
+        to: OWNER_EMAIL,
+        subject,
+        html,
+      })) || sent;
+  }
+
+  return sent;
+}
 
 /**
  * Captura leads de contacto. Atribución en 5 capas, en orden:
@@ -30,6 +102,9 @@ const IP_MATCH_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
  * al admin (campanita + email + Telegram) y se auto-responde al visitante.
  */
 export async function POST(request: NextRequest) {
+  let fallbackLead: FallbackLead | null = null;
+  let contactCreated = false;
+
   try {
     const body = await request.json().catch(() => ({}));
     const { name, email, phone, service, message, refCode, source, website } = body;
@@ -51,6 +126,16 @@ export async function POST(request: NextRequest) {
       source === "CHAT" || source === "ADMIN" || source === "PROSPECT"
         ? (source as string)
         : "FORM";
+
+    fallbackLead = {
+      name: String(name).slice(0, 160),
+      email: String(email).slice(0, 200),
+      phone: phone ? String(phone).slice(0, 40) : null,
+      service: service ? String(service).slice(0, 60) : null,
+      message: String(message).slice(0, 5000),
+      source: leadSource,
+      ref: String(refCode || request.nextUrl.searchParams.get("ref") || "").slice(0, 120),
+    };
 
     let affiliateId: number | null = null;
     let clickId: number | null = null;
@@ -148,6 +233,7 @@ export async function POST(request: NextRequest) {
         attributionSource,
       },
     });
+    contactCreated = true;
 
     // Marcar el clic como convertido a lead
     if (clickId && affiliateId) {
@@ -235,6 +321,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, id: contact.id }, { status: 201 });
   } catch (error) {
     console.error("Error al guardar contacto:", error);
+
+    // Respaldo cuando la base de datos está caída: el lead no se pierde.
+    if (!contactCreated && fallbackLead) {
+      try {
+        const sent = await notifyFallbackLead(fallbackLead);
+        if (sent) {
+          return NextResponse.json(
+            { success: true, id: 0, fallback: true },
+            { status: 201 }
+          );
+        }
+      } catch (fallbackError) {
+        console.error("Error enviando el aviso de respaldo del lead:", fallbackError);
+      }
+    }
+
     return NextResponse.json(
       { error: "Error interno del servidor" },
       { status: 500 }
