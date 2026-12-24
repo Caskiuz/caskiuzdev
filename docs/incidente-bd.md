@@ -14,6 +14,7 @@ Fecha: 2026-12-24.
 ## Qué se cambió para que la web no quede bloqueada
 
 - El build ya no ejecuta `prisma db push`. Ahora es `next build`; el schema se aplica manualmente con `npm run db:push`.
+- Las lecturas de `site_config` se saltan durante la fase de build; las páginas se generan con los valores por defecto y las rutas ISR/dinámicas consultan la base cuando vuelva. Así el deploy no depende de que la base responda en el builder.
 - El formulario de contacto (y el lead del chat, que usa la misma ruta) tiene un **respaldo cuando la base no responde**: envía el lead por Telegram y, si el email está configurado, por correo al dueño. Responde éxito solo si al menos un canal pudo enviarse.
 - La prueba local con la base caída respondió `201 { success: true, id: 0, fallback: true }`; el aviso llegó por Telegram.
 - Se añadió `npm run admin:create` para crear los administradores iniciales en una base nueva. No modifica usuarios existentes.

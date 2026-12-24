@@ -4,6 +4,7 @@ import { getSiteConfig } from "@/lib/site-config";
 import { getActiveClientPaymentMethods, stripPaymentSecrets } from "@/lib/payments";
 import { serviceCatalogSchema, reviewsSchema } from "@/lib/seo-schemas";
 import { parseServicesData } from "@/lib/services-config";
+import { isBuildPhase } from "@/lib/build-phase";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Hero } from "@/components/sections/hero";
 import { Projects } from "@/components/sections/projects";
@@ -61,9 +62,11 @@ export default async function Home() {
   const publishedServices = parseServicesData(config["services_data"]);
 
   // Schemas de dinero: catálogo con precios + reseñas aprobadas (jamás inventadas)
-  const approved = await prisma.testimonial
-    .findMany({ where: { approved: true }, orderBy: { createdAt: "desc" }, take: 8 })
-    .catch(() => []);
+  const approved = isBuildPhase()
+    ? []
+    : await prisma.testimonial
+        .findMany({ where: { approved: true }, orderBy: { createdAt: "desc" }, take: 8 })
+        .catch(() => []);
 
   const reviewSchema = reviewsSchema(
     approved.map((t) => ({

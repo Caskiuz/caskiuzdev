@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma/client";
+import { isBuildPhase } from "@/lib/build-phase";
 
 export type ConfigGroup =
   | "hero"
@@ -25,6 +26,7 @@ export interface SiteConfigRecord {
  */
 const getCachedSiteConfig = unstable_cache(
   async (): Promise<Record<string, string>> => {
+    if (isBuildPhase()) return {};
     try {
       const configs = await prisma.siteConfig.findMany();
       const map: Record<string, string> = {};
@@ -50,6 +52,7 @@ export const getSiteConfig = cache(async (): Promise<Record<string, string>> => 
  * Obtiene las configuraciones agrupadas por grupo.
  */
 export async function getSiteConfigByGroup(): Promise<Record<string, Record<string, string>>> {
+  if (isBuildPhase()) return {};
   try {
     const configs = await prisma.siteConfig.findMany();
     const grouped: Record<string, Record<string, string>> = {};
