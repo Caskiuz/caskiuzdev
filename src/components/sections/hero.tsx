@@ -248,7 +248,7 @@ export function Hero({ config = {} }: HeroProps) {
         }
       />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 grid lg:grid-cols-2 gap-12 items-center">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:pt-4 lg:pb-24 grid lg:grid-cols-2 gap-12 items-center">
         {/* Copy (wrapper con parallax; adentro, la entrada escalonada) */}
         <motion.div style={fxOff ? undefined : { y: copyY, opacity: copyOpacity }}>
           <motion.div
