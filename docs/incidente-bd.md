@@ -5,7 +5,8 @@ Fecha: 2026-12-24.
 ## Qué pasó
 
 - El host de MySQL configurado en `DATABASE_URL` (servicio de Aiven del proyecto) ya **no resuelve en DNS**. No es un fallo del código ni del navegador.
-- El deployment de Vercel del commit `3b921b2` falló porque el script de build ejecutaba `prisma db push` antes de `next build`. Sin base de datos, ese paso no puede completarse.
+- El deployment de Vercel del commit `3b921b2` falló porque el build usaba el `buildCommand` de `vercel.json` (`npx prisma db push && next build`), no el script de `package.json`. Sin base de datos, `prisma db push` no puede completarse.
+- Los commits `0f80752` y `5c135ec` también fallaron por esa misma razón: `vercel.json` seguía ejecutando `prisma db push` aunque `package.json` ya no lo hacía.
 - Las rutas que dependen de la base devuelven error 500 en producción, entre ellas:
   - `GET /api/testimonials`
   - `POST /api/admin/login`
@@ -13,7 +14,7 @@ Fecha: 2026-12-24.
 
 ## Qué se cambió para que la web no quede bloqueada
 
-- El build ya no ejecuta `prisma db push`. Ahora es `next build`; el schema se aplica manualmente con `npm run db:push`.
+- `vercel.json` ya no ejecuta `prisma db push`: su `buildCommand` es `npm run build` y `package.json` ejecuta `next build`. El schema se aplica manualmente con `npm run db:push`. Se restauraron `regions`, `crons` y `github.silent` en `vercel.json`.
 - Las lecturas de `site_config` se saltan durante la fase de build; las páginas se generan con los valores por defecto y las rutas ISR/dinámicas consultan la base cuando vuelva. Así el deploy no depende de que la base responda en el builder.
 - El formulario de contacto (y el lead del chat, que usa la misma ruta) tiene un **respaldo cuando la base no responde**: envía el lead por Telegram y, si el email está configurado, por correo al dueño. Responde éxito solo si al menos un canal pudo enviarse.
 - La prueba local con la base caída respondió `201 { success: true, id: 0, fallback: true }`; el aviso llegó por Telegram.
