@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { defaultServices } from "../src/lib/services-defaults";
+import { DEFAULT_HERO_OFFERS, DEFAULT_HERO_ROTATION_SECONDS } from "../src/lib/hero-defaults";
 
 const prisma = new PrismaClient();
 
@@ -19,6 +20,8 @@ async function main() {
     { key: "hero_name", value: "Caskiuz", group: "hero" },
     { key: "hero_title", value: "Full-Stack Developer & Software Architect", group: "hero" },
     { key: "hero_offer", value: "Webs que te traen clientes, no solo visitas", group: "hero" },
+    { key: "hero_offers", value: DEFAULT_HERO_OFFERS.join("\n"), group: "hero" },
+    { key: "hero_rotation_seconds", value: String(DEFAULT_HERO_ROTATION_SECONDS), group: "hero" },
     { key: "hero_subtitle", value: "Diseño y programo tu página web, tienda online o automatización con IA. Trabajo directo contigo, sin intermediarios. Proyectos desde $149 USD.", group: "hero" },
     { key: "hero_badge", value: "Disponible para nuevos proyectos", group: "hero" },
     { key: "hero_cta_primary", value: "Cuéntame tu proyecto", group: "hero" },

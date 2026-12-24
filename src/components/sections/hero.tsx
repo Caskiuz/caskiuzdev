@@ -1,11 +1,17 @@
 "use client";
 
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform, animate } from "framer-motion";
 import { MessageCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useReferralCode, appendReferralCode } from "@/lib/referral-cookie";
 import { useEffectsOff } from "@/components/layout/site-fx";
+import {
+  DEFAULT_HERO_OFFERS,
+  DEFAULT_HERO_ROTATION_SECONDS,
+  MAX_HERO_ROTATION_SECONDS,
+  MIN_HERO_ROTATION_SECONDS,
+} from "@/lib/hero-defaults";
 
 const Hero3D = lazy(() => import("@/components/ui/hero-3d"));
 
@@ -101,6 +107,69 @@ function AnimatedStat({ value, label }: { value: string; label: string }) {
   );
 }
 
+/**
+ * Titular con frases que se alternan. Mantiene reservada la altura de la frase
+ * más larga para que el bloque de abajo no salte, pausa con hover y respeta
+ * el modo sin efectos / movimiento reducido.
+ */
+function RotatingHeadline({
+  offers,
+  rotationMs,
+  paused,
+  active,
+  className,
+}: {
+  offers: string[];
+  rotationMs: number;
+  paused: boolean;
+  active: boolean;
+  className: string;
+}) {
+  const [slide, setSlide] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const activeSlide = offers.length ? slide % offers.length : 0;
+
+  useEffect(() => {
+    if (!active || paused || hovered || offers.length < 2) return;
+    const timer = window.setInterval(() => {
+      setSlide((current) => (current + 1) % offers.length);
+    }, rotationMs);
+    return () => window.clearInterval(timer);
+  }, [active, paused, hovered, offers.length, rotationMs]);
+
+  return (
+    <motion.h1
+      variants={itemVariants}
+      className={className}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <span className="sr-only">
+        Webs, tiendas online, chatbots de WhatsApp, automatizaciones con IA, apps,
+        redes sociales, SEO, visión artificial y soporte para hacer crecer tu negocio.
+      </span>
+      <span aria-hidden className="grid">
+        {offers.map((offer, index) => (
+          <motion.span
+            key={`${offer}-${index}`}
+            className="col-start-1 row-start-1"
+            initial={false}
+            style={{ userSelect: index === activeSlide ? "text" : "none" }}
+            animate={
+              index === activeSlide
+                ? { opacity: 1, y: 0, filter: "blur(0px)" }
+                : { opacity: 0, y: 14, filter: "blur(5px)" }
+            }
+            transition={{ duration: 0.45, ease: "easeOut" }}
+          >
+            {offer}
+          </motion.span>
+        ))}
+      </span>
+    </motion.h1>
+  );
+}
+
 export function Hero({ config = {} }: HeroProps) {
   const c = (key: string, fallback: string) => config[key] || fallback;
   const referralCode = useReferralCode();
@@ -108,6 +177,30 @@ export function Hero({ config = {} }: HeroProps) {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const fxOff = useEffectsOff();
   const [isDesktop, setIsDesktop] = useState(false);
+
+  const singleOffer = c("hero_offer", "");
+  const offersRaw = c("hero_offers", "");
+  const rotationSecondsRaw = Number(
+    c("hero_rotation_seconds", String(DEFAULT_HERO_ROTATION_SECONDS))
+  );
+  const rotationMs =
+    (Number.isFinite(rotationSecondsRaw)
+      ? Math.min(MAX_HERO_ROTATION_SECONDS, Math.max(MIN_HERO_ROTATION_SECONDS, rotationSecondsRaw))
+      : DEFAULT_HERO_ROTATION_SECONDS) * 1000;
+
+  const offers = useMemo(() => {
+    const fromConfig = offersRaw
+      .split(/\r?\n/)
+      .map((phrase) => phrase.trim())
+      .filter(Boolean);
+    const base =
+      fromConfig.length > 0
+        ? fromConfig
+        : singleOffer
+          ? [singleOffer, ...DEFAULT_HERO_OFFERS]
+          : DEFAULT_HERO_OFFERS;
+    return Array.from(new Set(base)).slice(0, 8);
+  }, [offersRaw, singleOffer]);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -189,12 +282,13 @@ export function Hero({ config = {} }: HeroProps) {
             </motion.p>
 
             {/* Titular principal: el beneficio, no el cargo */}
-            <motion.h1
-              variants={itemVariants}
-              className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight whitespace-pre-line"
-            >
-              {c("hero_offer", "Webs que te traen clientes, no solo visitas")}
-            </motion.h1>
+            <RotatingHeadline
+              offers={offers}
+              rotationMs={rotationMs}
+              paused={fxOff}
+              active={isInView}
+              className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight"
+            />
 
             {/* Subtítulo */}
             <motion.p
